@@ -36,6 +36,6 @@ tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
 ## 部署到阿里云
 
 ```bash
-rsync -av -e "ssh -i ~/.ssh/aliyun_deploy_ed25519" index.html games.json .nojekyll css js images admin@43.108.10.135:/var/www/games/
+tar czf - index.html games.json .nojekyll css js images | ssh -i ~/.ssh/aliyun_deploy_ed25519 admin@43.108.10.135 "tar xzf - -C /var/www/games --no-same-owner"
 ```
-不使用 `--delete`，不触碰 `/var/www/games/{mecha,gta,racing}/`。
+（服务器未装 rsync）tar 只覆盖这几个路径，不删除任何文件，不触碰 `/var/www/games/{mecha,gta,racing}/`。
