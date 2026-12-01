@@ -1,0 +1,5 @@
+node_modules/
+*.log
+previews/portal-*-full.png
+previews/portal-*-lightbox.png
+previews/portal-*-detail-*.png

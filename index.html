@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<meta name="description" content="ACH3H ARCADE · 个人游戏试玩大厅：机甲肉鸽、粉红警笛 PINK SIREN、Sprite Stack 赛车 Demo，桌面与手机浏览器直接试玩。">
+<title>ACH3H ARCADE · 游戏试玩大厅</title>
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text" id="portalTitle">ACH3H ARCADE</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="glow">INSERT COIN</span>
+      <span class="hero-sub" id="portalSubtitle">个人游戏试玩大厅 · Sprite-Stacking 像素实验场</span>
+    </h1>
+    <p class="hero-desc">在浏览器里直接上手的独立游戏原型。桌面键鼠 / 手机触屏均可游玩，点开卡片查看实机截图与操作说明。</p>
+    <div class="hero-meta" id="heroMeta"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="section-head">
+    <h2>NOW PLAYING <span class="count" id="gameCount"></span></h2>
+    <span class="host-chip" id="hostChip"></span>
+  </div>
+  <div class="grid" id="gameGrid" aria-live="polite">
+    <div class="loading">LOADING<span class="blink">_</span></div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p>© ach3h · 所有截图均为游戏实机画面 · 数据见 <a href="games.json">games.json</a></p>
+</footer>
+
+<!-- Game detail -->
+<div class="modal" id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <article class="modal-panel" tabindex="-1">
+    <button class="icon-btn modal-close" data-close aria-label="关闭">✕</button>
+    <div class="detail-body" id="detailBody"></div>
+  </article>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="实机截图浏览" hidden>
+  <button class="icon-btn lb-close" data-lb-close aria-label="关闭">✕</button>
+  <button class="lb-nav lb-prev" data-lb-prev aria-label="上一张">‹</button>
+  <figure class="lb-figure">
+    <div id="lbSlot"></div>
+    <figcaption><span id="lbCaption"></span><span class="lb-index" id="lbIndex"></span></figcaption>
+  </figure>
+  <button class="lb-nav lb-next" data-lb-next aria-label="下一张">›</button>
+</div>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>

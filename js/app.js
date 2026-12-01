@@ -1,0 +1,254 @@
+/* ACH3H ARCADE · data-driven game portal.
+ * All game data lives in ../games.json — add a game by appending an entry + its images. */
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- hosting / entry resolution ----------
+  const HOST = location.hostname;
+  const IS_PAGES = /(^|\.)github\.io$/i.test(HOST);           // GitHub Pages: games are separate repos
+  const IS_FILE = location.protocol === 'file:';
+  const SECURE = window.isSecureContext === true;
+  const HOST_MODE = IS_PAGES ? 'pages' : IS_FILE ? 'file' : 'self';
+
+  /** Decide where "立即试玩" goes for a game on the current host. */
+  function resolveEntry(g) {
+    if (HOST_MODE !== 'self') {
+      return { href: g.fallback, external: true, insecure: false, mode: 'pages' };
+    }
+    if (g.requiresSecureContext && !SECURE) {
+      // e.g. Godot 4 web export over plain HTTP: send to the HTTPS mirror, keep same-origin as secondary.
+      return { href: g.fallback, external: true, insecure: true, alt: g.path, mode: 'https-fallback' };
+    }
+    return { href: g.path, external: false, insecure: false, mode: 'same-origin' };
+  }
+
+  const linkAttrs = (e) => (e.external ? ' target="_blank" rel="noopener"' : '');
+
+  function secureWarnHTML(g, e) {
+    if (!e.insecure) return '';
+    return `<div class="secure-warn" role="note" data-secure-warn="${esc(g.id)}">
+      <span class="ico" aria-hidden="true">⚠️</span>
+      <div><strong>需要 HTTPS：</strong>${esc(g.secureNote || '该游戏需要 HTTPS 安全上下文。')}
+        已自动为你切换到 HTTPS 备用入口。
+        <div class="links">
+          <a href="${esc(g.fallback)}" target="_blank" rel="noopener" data-role="https-fallback">🔒 HTTPS 备用入口直达 ↗</a>
+          <a href="${esc(e.alt)}" data-role="same-origin">仍然打开 ${esc(e.alt)}</a>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ---------- state ----------
+  let GAMES = [];
+  let lb = { list: [], i: 0, opener: null };
+  let detailOpener = null;
+
+  // ---------- render grid ----------
+  function cardHTML(g) {
+    const e = resolveEntry(g);
+    const thumbs = g.screenshots.map((s, i) =>
+      `<button type="button" data-lightbox="${esc(g.id)}" data-index="${i}" aria-label="放大查看：${esc(s.caption)}">
+        <img src="${esc(s.thumb || s.src)}" alt="${esc(s.caption)}" loading="lazy" decoding="async" width="160" height="100"></button>`).join('');
+    return `<article class="card" style="--accent:${esc(g.accent)}" data-game="${esc(g.id)}">
+      <button type="button" class="card-cover" data-detail="${esc(g.id)}" aria-label="查看《${esc(g.title)}》详情">
+        <img src="${esc(g.cover)}" alt="《${esc(g.title)}》实机画面" width="640" height="360" decoding="async">
+        <span class="shots-count">📷 ${g.screenshots.length}</span>
+        <span class="cover-badges"><span class="logo-text">${esc(g.logoText)}</span><span class="ver">${esc(g.version)}</span></span>
+      </button>
+      <div class="card-body">
+        <h3 class="card-title">${esc(g.title)}<small>${esc(g.titleEn)} · ${esc(g.engine)}</small></h3>
+        <p class="card-summary">${esc(g.summary)}</p>
+        <ul class="tags">${g.tags.slice(0, 5).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        <div class="thumbs">${thumbs}</div>
+        ${secureWarnHTML(g, e)}
+        <div class="card-actions">
+          <a class="btn btn-play" style="--accent:${esc(g.accent)}" href="${esc(e.href)}"${linkAttrs(e)} data-play="${esc(g.id)}" data-mode="${e.mode}">
+            ▶ 立即试玩${e.insecure ? ' · HTTPS' : ''}</a>
+          <button type="button" class="btn" data-detail="${esc(g.id)}">详情</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderGrid() {
+    $('#gameGrid').innerHTML = GAMES.map(cardHTML).join('');
+    $('#gameCount').textContent = `· ${GAMES.length}`;
+  }
+
+  function renderMeta(portal) {
+    if (portal?.title) { $('#portalTitle').textContent = portal.title; }
+    if (portal?.subtitle) { $('#portalSubtitle').textContent = portal.subtitle; }
+    const shots = GAMES.reduce((n, g) => n + g.screenshots.length, 0);
+    $('#heroMeta').innerHTML = [
+      `<span class="pill">🎮 <b>${GAMES.length}</b> 款可玩</span>`,
+      `<span class="pill">📷 <b>${shots}</b> 张实机截图</span>`,
+      `<span class="pill">🖥️ 桌面 · 📱 手机</span>`,
+    ].join('');
+    const label = HOST_MODE === 'pages' ? 'GitHub Pages · 游戏走 ach3h.github.io 独立仓库'
+      : HOST_MODE === 'file' ? '本地文件 · 游戏走 GitHub Pages'
+      : `${SECURE ? 'HTTPS' : 'HTTP'} · ${HOST} · 同域入口`;
+    $('#hostChip').textContent = label;
+  }
+
+  // ---------- detail ----------
+  function controlsTable(rows) {
+    return `<table class="ctl-table"><tbody>${rows.map(([k, v]) =>
+      `<tr><td>${k.split(' / ').map((x) => `<kbd>${esc(x)}</kbd>`).join(' / ')}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  function openDetail(id, opener) {
+    const g = GAMES.find((x) => x.id === id);
+    if (!g) return;
+    const e = resolveEntry(g);
+    detailOpener = opener || document.activeElement;
+    const strip = g.screenshots.map((s, i) =>
+      `<button type="button" data-select="${i}" aria-label="${esc(s.caption)}" aria-current="${i === 0}">
+        <img src="${esc(s.thumb || s.src)}" alt="${esc(s.caption)}" decoding="async"></button>`).join('');
+    $('#detailBody').innerHTML = `
+      <div class="detail-hero">
+        <button type="button" class="detail-main" data-lightbox="${esc(g.id)}" data-index="0" aria-label="放大查看">
+          <img id="detailMainImg" src="${esc(g.screenshots[0].src)}" alt="${esc(g.screenshots[0].caption)}" decoding="async">
+        </button>
+      </div>
+      <div class="detail-strip">${strip}</div>
+      <div class="detail-content">
+        <div>
+          <h2 id="detailTitle">${esc(g.title)}<small>${esc(g.titleEn)}</small></h2>
+          <div class="meta-row">
+            <span class="pill">版本 <b>${esc(g.version)}</b></span>
+            <span class="pill">${esc(g.engine)}</span>
+            <span class="pill">${g.platforms.map(esc).join(' · ')}</span>
+          </div>
+          <p>${esc(g.summary)}</p>
+          <ul class="highlights">${g.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+          <ul class="tags">${g.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <div class="controls">
+            <div><h4 class="h3">⌨️ 键鼠操作</h4>${controlsTable(g.controls.desktop)}</div>
+            <div><h4 class="h3">📱 触屏操作</h4>${controlsTable(g.controls.touch)}</div>
+          </div>
+          <div class="detail-actions" style="margin-top:18px">
+            ${secureWarnHTML(g, e)}
+            <a class="btn btn-play" style="--accent:${esc(g.accent)}" href="${esc(e.href)}"${linkAttrs(e)} data-play="${esc(g.id)}" data-mode="${e.mode}">▶ 立即试玩${e.insecure ? ' · HTTPS' : ''}</a>
+            <div class="row">
+              ${e.href !== g.fallback ? `<a class="btn btn-sm" href="${esc(g.fallback)}" target="_blank" rel="noopener">备用入口 ↗</a>` : ''}
+              ${HOST_MODE === 'self' && e.href !== g.path ? `<a class="btn btn-sm" href="${esc(g.path)}">同域入口 ${esc(g.path)}</a>` : ''}
+              <a class="btn btn-sm" href="${esc(g.repo)}" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    const m = $('#detail');
+    const panel = $('.modal-panel', m);
+    panel.style.setProperty('--accent', g.accent);
+    m.hidden = false;
+    document.body.classList.add('no-scroll');
+    panel.scrollTop = 0;
+    panel.focus({ preventScroll: true });
+    if (location.hash !== `#${g.id}`) history.replaceState(null, '', `#${g.id}`);
+  }
+
+  function selectShot(i) {
+    const id = $('#detailBody [data-lightbox]')?.dataset.lightbox;
+    const g = GAMES.find((x) => x.id === id);
+    if (!g) return;
+    const s = g.screenshots[i];
+    const img = $('#detailMainImg');
+    img.src = s.src; img.alt = s.caption;
+    $('.detail-main').dataset.index = i;
+    document.querySelectorAll('.detail-strip button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+  }
+
+  function closeDetail() {
+    const m = $('#detail');
+    if (m.hidden) return;
+    m.hidden = true;
+    document.body.classList.remove('no-scroll');
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    detailOpener?.focus?.({ preventScroll: true });
+  }
+
+  // ---------- lightbox ----------
+  function openLightbox(id, i, opener) {
+    const g = GAMES.find((x) => x.id === id);
+    if (!g) return;
+    lb = { list: g.screenshots, i: +i || 0, opener: opener || document.activeElement, title: g.title };
+    $('#lightbox').hidden = false;
+    document.body.classList.add('no-scroll');
+    showLb();
+    $('[data-lb-close]').focus({ preventScroll: true });
+  }
+  function showLb() {
+    const s = lb.list[lb.i];
+    let img = $('#lbImg');
+    if (!img) { img = document.createElement('img'); img.id = 'lbImg'; img.decoding = 'async'; $('#lbSlot').replaceWith(img); }
+    img.src = s.src; img.alt = `${lb.title}：${s.caption}`;
+    $('#lbCaption').textContent = `${lb.title} · ${s.caption}`;
+    $('#lbIndex').textContent = `${lb.i + 1} / ${lb.list.length}`;
+    // preload neighbours
+    [1, -1].forEach((d) => { const n = lb.list[(lb.i + d + lb.list.length) % lb.list.length]; if (n) new Image().src = n.src; });
+  }
+  const stepLb = (d) => { lb.i = (lb.i + d + lb.list.length) % lb.list.length; showLb(); };
+  function closeLightbox() {
+    const el = $('#lightbox');
+    if (el.hidden) return;
+    el.hidden = true;
+    if ($('#detail').hidden) document.body.classList.remove('no-scroll');
+    lb.opener?.focus?.({ preventScroll: true });
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', (ev) => {
+    const t = ev.target.closest('[data-lightbox],[data-detail],[data-select],[data-close],[data-lb-close],[data-lb-prev],[data-lb-next]');
+    if (!t) { if (ev.target.id === 'lightbox') closeLightbox(); return; }
+    if (t.dataset.lightbox) openLightbox(t.dataset.lightbox, t.dataset.index, t);
+    else if (t.dataset.detail) openDetail(t.dataset.detail, t);
+    else if (t.dataset.select !== undefined) selectShot(+t.dataset.select);
+    else if (t.hasAttribute('data-close')) closeDetail();
+    else if (t.hasAttribute('data-lb-close')) closeLightbox();
+    else if (t.hasAttribute('data-lb-prev')) stepLb(-1);
+    else if (t.hasAttribute('data-lb-next')) stepLb(1);
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (!$('#lightbox').hidden) {
+      if (ev.key === 'Escape') closeLightbox();
+      else if (ev.key === 'ArrowLeft') stepLb(-1);
+      else if (ev.key === 'ArrowRight') stepLb(1);
+      return;
+    }
+    if (!$('#detail').hidden && ev.key === 'Escape') closeDetail();
+  });
+  // swipe in lightbox
+  let sx = null, sy = null;
+  const lbEl = $('#lightbox');
+  lbEl.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  lbEl.addEventListener('touchend', (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepLb(dx < 0 ? 1 : -1);
+    sx = sy = null;
+  });
+  window.addEventListener('hashchange', () => {
+    const id = location.hash.slice(1);
+    if (GAMES.some((g) => g.id === id)) openDetail(id); else closeDetail();
+  });
+
+  // ---------- boot ----------
+  fetch('games.json', { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(`games.json HTTP ${r.status}`); return r.json(); })
+    .then((data) => {
+      GAMES = data.games || [];
+      renderGrid();
+      renderMeta(data.portal);
+      const id = location.hash.slice(1);
+      if (GAMES.some((g) => g.id === id)) openDetail(id);
+      window.PORTAL = { games: GAMES, resolveEntry, hostMode: HOST_MODE, secure: SECURE, openDetail, openLightbox };
+    })
+    .catch((err) => {
+      $('#gameGrid').innerHTML = `<div class="error-box">游戏列表加载失败：${esc(err.message)}<br><a href="">刷新重试</a></div>`;
+      console.warn(err);
+    });
+})();

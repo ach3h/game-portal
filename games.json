@@ -1,0 +1,152 @@
+{
+  "portal": {
+    "title": "ACH3H ARCADE",
+    "subtitle": "个人游戏试玩大厅 · Sprite-Stacking 像素实验场",
+    "pagesBase": "https://ach3h.github.io"
+  },
+  "games": [
+    {
+      "id": "mecha",
+      "title": "机甲肉鸽",
+      "titleEn": "Mecha Roguelike",
+      "logoText": "MECHA ROGUE",
+      "version": "v0.1",
+      "engine": "HTML5 Canvas · ES Modules",
+      "accent": "#3ee0ff",
+      "path": "/mecha/",
+      "fallback": "https://ach3h.github.io/mecha-roguelike/",
+      "repo": "https://github.com/ach3h/mecha-roguelike",
+      "requiresSecureContext": false,
+      "platforms": ["桌面", "手机"],
+      "tags": ["Sprite-Stacking", "肉鸽", "双摇杆射击", "三视角", "喷射跳跃", "触屏双摇杆"],
+      "summary": "零构建依赖的 HTML5 Canvas 像素堆叠机甲肉鸽：低分辨率画布 + 最近邻放大，三台机体切换、斜 45° / 俯视 / 跟拍三视角平滑切换，喷射起跳越过障碍、空中俯冲砸地，对抗侦察机、狙击炮台与重装机的波次进攻。",
+      "highlights": [
+        "斜 45°、俯视、跟拍三套视角预设，Q/E 旋转镜头",
+        "Space 喷射起跳，空中按住持续推力（消耗 JET）",
+        "3 种敌人 AI + 波次 + 连击，顿帧 / 击退 / 震屏打击感",
+        "检测到触屏自动显示双摇杆，右摇杆推出即自动连射（25° 辅助瞄准）"
+      ],
+      "controls": {
+        "desktop": [
+          ["WASD / 方向键", "按镜头方向移动"],
+          ["鼠标", "瞄准（上半身独立转向）"],
+          ["鼠标左键", "机炮连射"],
+          ["Space", "喷射起跳；空中按住 = 持续推力"],
+          ["V / 1 2 3", "循环 / 直接切换视角"],
+          ["Q / E", "旋转镜头"],
+          ["M / R", "静音 / 重开"]
+        ],
+        "touch": [
+          ["左摇杆", "移动"],
+          ["右摇杆", "瞄准，推出即自动连射"],
+          ["JUMP 按钮", "起跳，按住 = 推力"],
+          ["🎥 / ⟲ ⟳", "切换视角 / 旋转镜头"]
+        ]
+      },
+      "cover": "images/mecha/01-combat-iso.webp",
+      "screenshots": [
+        {"src": "images/mecha/01-combat-iso.webp", "thumb": "images/mecha/01-combat-iso.thumb.webp", "caption": "斜 45° 视角战斗"},
+        {"src": "images/mecha/02-jump-slam.webp", "thumb": "images/mecha/02-jump-slam.thumb.webp", "caption": "喷射起跳 · 空中俯冲砸地"},
+        {"src": "images/mecha/03-view-chase.webp", "thumb": "images/mecha/03-view-chase.thumb.webp", "caption": "跟拍视角"},
+        {"src": "images/mecha/04-mobile-touch.webp", "thumb": "images/mecha/04-mobile-touch.thumb.webp", "caption": "手机横屏 · 触屏双摇杆"}
+      ]
+    },
+    {
+      "id": "pink-siren",
+      "title": "粉红警笛",
+      "titleEn": "PINK SIREN",
+      "logoText": "PINK SIREN",
+      "version": "v1.0 + P1/P2",
+      "engine": "Godot 4.3 · Web (WASM)",
+      "accent": "#ff4fa3",
+      "path": "/gta/",
+      "fallback": "https://ach3h.github.io/gta-demo/",
+      "repo": "https://github.com/ach3h/gta-demo",
+      "requiresSecureContext": true,
+      "secureNote": "Godot 4 网页版需要 HTTPS 安全上下文，当前为 HTTP 访问，可能无法启动。",
+      "platforms": ["桌面", "手机"],
+      "tags": ["Godot 4", "GBA 像素风", "开放城市", "飞车漂移", "通缉追捕", "日夜循环", "触屏"],
+      "summary": "《粉红警笛》· 米拉索湾之夜：GBA 像素风俯视角开放城市犯罪飞车游戏。Sprite Stacking 多层切片 + 相对相机的伪透视倾斜，街机驾驶与手刹漂移、上下车、行人、0–5 星通缉与警车追捕、雷达小地图，日夜循环霓虹夜景、5 槽武器与换弹、双主角切换与载具支线。",
+      "highlights": [
+        "引擎盖上是霓虹，后视镜里是警笛 —— 原创 IP",
+        "手刹漂移 + 胎痕，0–5 星通缉与警车追捕",
+        "日夜循环：黄昏、22:00 霓虹夜景与警灯发光",
+        "拳头 / 手枪 / 冲锋枪 / 霰弹枪 / 手雷，换弹与弹匣备弹"
+      ],
+      "controls": {
+        "desktop": [
+          ["WASD / 方向键", "移动 / 油门·刹车·转向"],
+          ["空格", "手刹漂移"],
+          ["E / F", "上车 / 下车"],
+          ["J / Ctrl / 鼠标左键", "攻击 / 车内射击"],
+          ["1–5 · 滚轮 / Tab", "选择 / 切换武器"],
+          ["R", "换弹"],
+          ["Shift", "奔跑"],
+          ["C", "切换 Cole / Nina"],
+          ["Q / H", "警车警笛"],
+          ["Esc / P", "暂停菜单"]
+        ],
+        "touch": [
+          ["左下浮动摇杆", "步行移动 / 驾驶转向"],
+          ["右下按钮", "开火 / 上下车 / 手刹 / 切枪 / 换人"],
+          ["顶部中间", "暂停"],
+          ["横竖屏", "均可"]
+        ]
+      },
+      "cover": "images/pink-siren/02-night-neon.webp",
+      "screenshots": [
+        {"src": "images/pink-siren/01-title-menu.webp", "thumb": "images/pink-siren/01-title-menu.thumb.webp", "caption": "标题画面 · 米拉索湾之夜"},
+        {"src": "images/pink-siren/02-night-neon.webp", "thumb": "images/pink-siren/02-night-neon.thumb.webp", "caption": "22:00 夜景 · 霓虹与警灯发光"},
+        {"src": "images/pink-siren/03-reload-combat.webp", "thumb": "images/pink-siren/03-reload-combat.thumb.webp", "caption": "换弹战斗 · 弹匣 / 备弹"},
+        {"src": "images/pink-siren/04-police-chase.webp", "thumb": "images/pink-siren/04-police-chase.thumb.webp", "caption": "警车追捕"}
+      ]
+    },
+    {
+      "id": "racing",
+      "title": "Sprite Stack 赛车 Demo",
+      "titleEn": "Sprite Stack Racing",
+      "logoText": "SPRITE STACK",
+      "version": "Round 3 · 2026-11-18",
+      "engine": "HTML5 Canvas · 单文件",
+      "accent": "#ffd23e",
+      "path": "/racing/",
+      "fallback": "https://ach3h.github.io/racing-demo/",
+      "repo": "https://github.com/ach3h/racing-demo",
+      "requiresSecureContext": false,
+      "platforms": ["桌面", "手机横屏"],
+      "tags": ["Sprite-Stacking", "体素切片", "8 台实车", "4 条赛道", "漂移", "座舱视角", "陀螺仪"],
+      "summary": "用四视图雕刻体素切片、再用 Sprite Stacking 做成可驾驶、可拆件爆炸的像素小车。8 辆按实车尺寸与 0–100 数据标定的车（GT86、AE86、F40、M4、Huracán、911、Audi TT…），4 条赛道（含按 OSM 线形制作的肇庆 GIC、东莞麻涌），俯视 / 追尾 / 座舱三视角、幽灵车、比赛模式与 Web Audio 实时合成引擎声。",
+      "highlights": [
+        "8 台车各自扭矩曲线、档位、驱动形式与漂移性格",
+        "俯视 → 追尾 → 座舱 三视角平滑切换",
+        "车库：真实参数 + 7 项属性条，幽灵车回放最快圈",
+        "手机横屏触屏按钮 + 陀螺仪转向"
+      ],
+      "controls": {
+        "desktop": [
+          ["WASD / 方向键", "驾驶"],
+          ["Shift", "手刹（甩尾漂移）"],
+          ["空格 / 1 2 3", "切换视角"],
+          ["V / Shift+V", "下一辆 / 上一辆车"],
+          ["G", "车库"],
+          ["Tab", "选赛道"],
+          ["E / R", "拆件爆炸 / 重生"],
+          ["Esc", "暂停菜单"]
+        ],
+        "touch": [
+          ["◀ ▶", "转向（左下）"],
+          ["GAS / BRAKE / HB", "油门 / 刹车·倒车 / 手刹（右下）"],
+          ["TILT", "陀螺仪转向"],
+          ["横屏", "仅支持横屏游玩"]
+        ]
+      },
+      "cover": "images/racing/01-chase-live.webp",
+      "screenshots": [
+        {"src": "images/racing/01-chase-live.webp", "thumb": "images/racing/01-chase-live.thumb.webp", "caption": "追尾视角 · GIC 手绘版赛道"},
+        {"src": "images/racing/02-top-live.webp", "thumb": "images/racing/02-top-live.thumb.webp", "caption": "俯视视角 · DEX #45"},
+        {"src": "images/racing/03-garage-live.webp", "thumb": "images/racing/03-garage-live.thumb.webp", "caption": "车库 · 真实参数与属性条"},
+        {"src": "images/racing/04-cockpit.webp", "thumb": "images/racing/04-cockpit.thumb.webp", "caption": "座舱视角 · GIC 修正版"}
+      ]
+    }
+  ]
+}
