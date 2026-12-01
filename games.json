@@ -10,7 +10,7 @@
       "title": "机甲肉鸽",
       "titleEn": "Mecha Roguelike",
       "logoText": "MECHA ROGUE",
-      "version": "v0.1",
+      "version": "v0.2",
       "engine": "HTML5 Canvas · ES Modules",
       "accent": "#3ee0ff",
       "path": "/mecha/",
@@ -18,37 +18,46 @@
       "repo": "https://github.com/ach3h/mecha-roguelike",
       "requiresSecureContext": false,
       "platforms": ["桌面", "手机"],
-      "tags": ["Sprite-Stacking", "肉鸽", "双摇杆射击", "三视角", "喷射跳跃", "触屏双摇杆"],
-      "summary": "零构建依赖的 HTML5 Canvas 像素堆叠机甲肉鸽：低分辨率画布 + 最近邻放大，三台机体切换、斜 45° / 俯视 / 跟拍三视角平滑切换，喷射起跳越过障碍、空中俯冲砸地，对抗侦察机、狙击炮台与重装机的波次进攻。",
+      "tags": ["Sprite-Stacking", "肉鸽", "6 部件混搭", "空投宝箱", "一键换装", "7 种手部武器", "5 种头部技能", "半透明分格 HUD", "三视角", "触屏双摇杆"],
+      "summary": "零构建依赖的 HTML5 Canvas 像素堆叠机甲肉鸽。v0.2 起机体拆成腿 / 躯干 / 头 / 左手 / 右手 / 背包 6 个部件自由混搭（24 个零件、4 档品质），左右手独立开火：7 种手部武器、5 种头部技能，背包提供喷射 / 冲刺 / 导弹巢 / 无人机。场地定时空投补给宝箱，打爆或靠近开启后掉落零件，对比卡标出属性升降，一键换装外观即时更新；半透明分格护盾 / HP / 能量条 HUD。",
       "highlights": [
-        "斜 45°、俯视、跟拍三套视角预设，Q/E 旋转镜头",
-        "Space 喷射起跳，空中按住持续推力（消耗 JET）",
-        "3 种敌人 AI + 波次 + 连击，顿帧 / 击退 / 震屏打击感",
-        "检测到触屏自动显示双摇杆，右摇杆推出即自动连射（25° 辅助瞄准）"
+        "6 部件自由混搭：腿 / 躯干 / 头 / 左手 / 右手 / 背包，24 个零件 × 4 档品质 + 词条",
+        "7 种手部武器：脉冲步枪、霰弹炮、光束、转管机炮、锁定导弹、高频光刃、防暴盾，LMB / RMB 左右手分控",
+        "5 种头部技能（扫描 / EMP / 诱饵 / 导弹齐射 / 时缓）+ 4 种背包（喷射 / 冲刺 / 导弹巢 / 激光无人机）",
+        "场地空投宝箱：警示圈落地、裂纹三态、品质光柱掉落，对比卡 ↑↓ 一键换装",
+        "半透明分格护盾 / HP / 能量条 + 6 槽位品质图标，低血量红色脉冲",
+        "斜 45° / 俯视 / 跟拍三视角；手机自动显示双摇杆 + L / R / JUMP / PACK / SKILL 按钮"
       ],
       "controls": {
         "desktop": [
-          ["WASD / 方向键", "按镜头方向移动"],
+          ["WASD", "按镜头方向移动"],
           ["鼠标", "瞄准（上半身独立转向）"],
-          ["鼠标左键", "机炮连射"],
-          ["Space", "喷射起跳；空中按住 = 持续推力"],
-          ["V / 1 2 3", "循环 / 直接切换视角"],
-          ["Q / E", "旋转镜头"],
-          ["M / R", "静音 / 重开"]
+          ["鼠标左键 / 右键", "左手 / 右手武器；L 切换双手联动"],
+          ["Space", "腿部跳跃；喷射背包空中按住 = 推力"],
+          ["Shift", "背包技能：喷射 / 冲刺 / 导弹巢 / 无人机"],
+          ["E（或 Q）", "头部技能（导弹齐射：按住锁定、松开发射）"],
+          ["C", "空中俯冲重击"],
+          ["F / G", "拾取换装（武器装右手）/ 武器装左手；滚轮切换拾取目标"],
+          ["Z / X", "旋转镜头"],
+          ["V / 1–3", "循环 / 直接切换视角"],
+          ["M / P / 长按 R", "静音 / 暂停 / 1 秒重开"]
         ],
         "touch": [
           ["左摇杆", "移动"],
-          ["右摇杆", "瞄准，推出即自动连射"],
-          ["JUMP 按钮", "起跳，按住 = 推力"],
-          ["🎥 / ⟲ ⟳", "切换视角 / 旋转镜头"]
+          ["右摇杆", "瞄准，推过半自动开火 / 锁定 / 近身挥刀"],
+          ["L / R 按钮", "左手 / 右手武器（按住 = 持续 / 举盾）"],
+          ["JUMP / SLAM", "跳跃 / 空中俯冲"],
+          ["PACK / SKILL", "背包技能 / 头部技能"],
+          ["对比卡按钮", "装左手 / 装右手 / 换装"],
+          ["右上角按钮", "视角 / 旋转镜头 / 暂停等"]
         ]
       },
-      "cover": "images/mecha/01-combat-iso.webp",
+      "cover": "images/mecha/01-hud-combat.webp",
       "screenshots": [
-        {"src": "images/mecha/01-combat-iso.webp", "thumb": "images/mecha/01-combat-iso.thumb.webp", "caption": "斜 45° 视角战斗"},
-        {"src": "images/mecha/02-jump-slam.webp", "thumb": "images/mecha/02-jump-slam.thumb.webp", "caption": "喷射起跳 · 空中俯冲砸地"},
-        {"src": "images/mecha/03-view-chase.webp", "thumb": "images/mecha/03-view-chase.thumb.webp", "caption": "跟拍视角"},
-        {"src": "images/mecha/04-mobile-touch.webp", "thumb": "images/mecha/04-mobile-touch.thumb.webp", "caption": "手机横屏 · 触屏双摇杆"}
+        {"src": "images/mecha/01-hud-combat.webp", "thumb": "images/mecha/01-hud-combat.thumb.webp", "caption": "混搭机甲战斗 · 半透明分格 HUD"},
+        {"src": "images/mecha/02-chest-loot-compare.webp", "thumb": "images/mecha/02-chest-loot-compare.thumb.webp", "caption": "空投宝箱掉落 · 品质光柱 · 对比换装"},
+        {"src": "images/mecha/03-weapons-skills.webp", "thumb": "images/mecha/03-weapons-skills.thumb.webp", "caption": "光束 + 锁定导弹 + EMP 头部技能 + 导弹巢"},
+        {"src": "images/mecha/04-mech-mix-closeup.webp", "thumb": "images/mecha/04-mech-mix-closeup.thumb.webp", "caption": "A/B/C 预设与跨风格 6 部件混搭"}
       ]
     },
     {
