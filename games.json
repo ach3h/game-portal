@@ -157,6 +157,53 @@
         {"src": "images/racing/03-garage-live.webp", "thumb": "images/racing/03-garage-live.thumb.webp", "caption": "车库 · 真实参数与属性条"},
         {"src": "images/racing/04-cockpit.webp", "thumb": "images/racing/04-cockpit.thumb.webp", "caption": "座舱视角 · GIC 修正版"}
       ]
+    },
+    {
+      "id": "magic",
+      "title": "元素画线肉鸽",
+      "titleEn": "Element Roguelike",
+      "logoText": "ELEMENT ROGUE",
+      "version": "v0.1",
+      "engine": "HTML5 Canvas · ES Modules",
+      "accent": "#b388ff",
+      "path": "/magic/",
+      "fallback": "https://ach3h.github.io/element-roguelike/",
+      "repo": "https://github.com/ach3h/element-roguelike",
+      "requiresSecureContext": false,
+      "platforms": ["桌面", "手机横屏"],
+      "tags": ["真像素", "肉鸽", "画线施法", "元素反应", "混沌天灾", "土墙破拆", "升级三选一", "手机横屏"],
+      "summary": "纯前端 HTML5 Canvas 32 色真像素横屏魔法肉鸽（v0.1），无需构建，原生适配 16:9～21:9 全面屏手机与桌面键鼠。左手摇杆移动、右手火 / 水 / 土切换，在战场上实时自由画线，扣 MP、耗尽自动断笔。土墙可阻挡并被敌人破坏；火+水→风旋，火+土→双倍耐久带伤熔岩墙，水+土→定身泥沼，火+水+土→混沌天灾爆发。打怪升级暂停，三选一构筑。",
+      "highlights": [
+        "32 色真像素横屏：逻辑高度 360，自适应 16:9～21:9，整数倍放大、无黑边",
+        "战场直接画线施法：火 / 水 / 土实时落笔，扣 MP，耗尽自动断笔，已落下的法术仍保留",
+        "元素反应：火+水→风旋牵引，火+土→双倍耐久带伤熔岩墙，水+土→减速并定身的泥沼",
+        "三元素交叠触发混沌天灾爆发；土墙阻挡敌人，也可被敌人破拆",
+        "打怪升级暂停，三选一强化卡构筑（无重复、跨类别保底）",
+        "桌面键鼠与手机横屏同步适配：左摇杆 + 右侧元素键（点按切换 / 拖出起笔）"
+      ],
+      "controls": {
+        "desktop": [
+          ["WASD / 方向键", "移动"],
+          ["鼠标左键拖拽", "在战场上画线施法"],
+          ["1 / 2 / 3", "切换火 / 水 / 土（画线中不可切换）；升级界面选卡"],
+          ["Q / E 或滚轮", "循环切换元素"],
+          ["Esc / P", "暂停 / 继续"]
+        ],
+        "touch": [
+          ["左摇杆", "移动（每根手指按下后固定一种职责）"],
+          ["右侧火 / 水 / 土", "点按切换元素，向外拖出即可起笔"],
+          ["战场中部滑动", "画线施法（同时只允许一笔）"],
+          ["右上角暂停", "暂停"],
+          ["竖屏", "需旋转为横屏游玩"]
+        ]
+      },
+      "cover": "images/magic/01-desktop-combat.webp",
+      "screenshots": [
+        {"src": "images/magic/01-desktop-combat.webp", "thumb": "images/magic/01-desktop-combat.thumb.webp", "caption": "桌面 16:9 战斗 · 火线、水域与土墙"},
+        {"src": "images/magic/02-mobile-hud.webp", "thumb": "images/magic/02-mobile-hud.thumb.webp", "caption": "手机 20:9 横屏 · 左摇杆与右侧元素键"},
+        {"src": "images/magic/03-chaos-reaction.webp", "thumb": "images/magic/03-chaos-reaction.thumb.webp", "caption": "火+水+土三元交叠 · 混沌天灾爆发"},
+        {"src": "images/magic/04-levelup-cards.webp", "thumb": "images/magic/04-levelup-cards.thumb.webp", "caption": "升级暂停 · 三选一强化卡"}
+      ]
     }
   ]
 }

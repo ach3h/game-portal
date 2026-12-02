@@ -1,12 +1,17 @@
 """Headless verification of the portal (desktop 1440x900 + mobile 390x844).
-Usage: python tools/verify.py [url] [--shots]   (uses system /usr/bin/google-chrome)
-Default url: https://achlab.top/"""
+Usage: python tools/verify.py [url] [--shots] [--tmp-shots]
+  uses system /usr/bin/google-chrome
+Default url: https://achlab.top/
+--shots      write previews/portal-{desktop,mobile}*.png
+--tmp-shots  write /tmp/portal-magic-local-{desktop,mobile}.png
+"""
 import json, sys, time
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 SAVE = "--shots" in sys.argv
-args = [a for a in sys.argv[1:] if a != "--shots"]
+SAVE_TMP = "--tmp-shots" in sys.argv
+args = [a for a in sys.argv[1:] if a not in ("--shots", "--tmp-shots")]
 URL = args[0] if args else "https://achlab.top/"
 host = urlparse(URL).hostname or ""
 is_pages = host.endswith("github.io")
@@ -38,12 +43,18 @@ with sync_playwright() as p:
         r = {"cards": pg.locator(".card").count(),
              "secure": pg.evaluate("window.isSecureContext"),
              "hostMode": pg.evaluate("window.PORTAL.hostMode"),
+             "hero": pg.inner_text("#heroMeta"),
+             "ids": pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.game)"),
              "imgs_total": len(imgs), "imgs_broken": [i["src"] for i in imgs if not i["ok"]]}
         r["play_hrefs"] = pg.evaluate("Object.fromEntries([...document.querySelectorAll('.card [data-play]')].map(a => [a.dataset.play, a.getAttribute('href')]))")
         r["pink_warn_on_card"] = pg.locator('.card [data-secure-warn="pink-siren"]').count() > 0
+        r["magic_version"] = pg.locator('.card[data-game="magic"] .ver').inner_text() if pg.locator('.card[data-game="magic"]').count() else ""
         if SAVE:
             pg.screenshot(path=f"previews/portal-{name}.png", full_page=False)
             pg.screenshot(path=f"previews/portal-{name}-full.png", full_page=True)
+        if SAVE_TMP and name in ("desktop", "mobile"):
+            # desktop: full page so the 2×2 card grid is visible; mobile: full page for the stacked cards
+            pg.screenshot(path=f"/tmp/portal-magic-local-{name}.png", full_page=True)
         # lightbox: open first thumb of mecha, next, prev via keyboard (desktop) / buttons
         pg.locator('.card[data-game="mecha"] .thumbs button').nth(1).click()
         pg.wait_for_selector("#lightbox:not([hidden])")
@@ -71,18 +82,69 @@ with sync_playwright() as p:
         if SAVE: pg.screenshot(path=f"previews/portal-{name}-detail-pink-siren.png")
         pg.locator("#detail .modal-close").click(); time.sleep(0.2)
         r["detail"]["closed"] = pg.locator("#detail").is_hidden()
+        # magic: detail strip cycling + lightbox zoom
+        pg.locator('.card[data-game="magic"] .card-actions [data-detail]').click()
+        pg.wait_for_selector("#detail:not([hidden])")
+        pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+        magic_srcs, magic_ok = [], []
+        for i in range(4):
+            pg.locator(".detail-strip button").nth(i).click(); time.sleep(0.35)
+            pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+            magic_srcs.append(pg.get_attribute("#detailMainImg", "src"))
+            magic_ok.append(pg.evaluate("() => { const i = document.getElementById('detailMainImg'); return i.complete && i.naturalWidth > 0; }"))
+        r["magic_detail"] = {
+            "title": pg.inner_text("#detailTitle").split("\n")[0],
+            "version": pg.evaluate("([...document.querySelectorAll('#detail .pill')].find(p => p.textContent.includes('版本')) || {}).textContent || ''"),
+            "play_href": pg.get_attribute("#detail [data-play]", "href"),
+            "strip_count": pg.locator(".detail-strip button").count(),
+            "srcs": magic_srcs,
+            "imgs_ok": all(magic_ok),
+            "unique_srcs": len(set(magic_srcs)) == 4,
+        }
+        # lightbox from last strip (index 3), next wraps to 1, prev back
+        pg.locator(".detail-main").click()
+        pg.wait_for_selector("#lightbox:not([hidden])")
+        pg.wait_for_function("document.getElementById('lbImg').complete && document.getElementById('lbImg').naturalWidth > 0")
+        m_idx1 = pg.inner_text("#lbIndex")
+        pg.locator("[data-lb-next]").click(); time.sleep(0.3)
+        pg.wait_for_function("document.getElementById('lbImg').complete && document.getElementById('lbImg').naturalWidth > 0")
+        m_idx2 = pg.inner_text("#lbIndex")
+        pg.locator("[data-lb-prev]").click(); time.sleep(0.3)
+        pg.wait_for_function("document.getElementById('lbImg').complete && document.getElementById('lbImg').naturalWidth > 0")
+        m_idx3 = pg.inner_text("#lbIndex")
+        pg.keyboard.press("Escape"); time.sleep(0.2)
+        r["magic_lightbox"] = {"open_index": m_idx1, "after_next": m_idx2, "after_prev": m_idx3,
+                               "closed": pg.locator("#lightbox").is_hidden()}
+        pg.locator("#detail .modal-close").click(); time.sleep(0.2)
+        r["magic_detail"]["closed"] = pg.locator("#detail").is_hidden()
         imgs2 = check_imgs(pg)
         r["imgs_broken_after"] = [i["src"] for i in imgs2 if not i["ok"]]
         r["console_errors"], r["page_errors"], r["http_errors"] = cons, perr, bad
         # expectations
         exp = {}
         if is_pages:
-            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/"}
+            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/"}
         else:
-            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/"}
+            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/"}
         r["hrefs_as_expected"] = r["play_hrefs"] == exp
         r["warn_as_expected"] = r["pink_warn_on_card"] == (not r["secure"] and not is_pages) == r["detail"]["warn"]
-        passed = (r["cards"] == 3 and not r["imgs_broken"] and not r["imgs_broken_after"] and not cons and not perr and not bad
+        hero_flat = " ".join(r["hero"].split())
+        r["hero_flat"] = hero_flat
+        r["hero_as_expected"] = "4 款可玩" in hero_flat and "16 张实机截图" in hero_flat
+        passed = (r["cards"] == 4 and r["ids"] == ["mecha", "pink-siren", "racing", "magic"]
+                  and r["magic_version"] == "v0.1"
+                  and r["magic_detail"]["title"] == "元素画线肉鸽"
+                  and "v0.1" in r["magic_detail"]["version"]
+                  and r["magic_detail"]["play_href"] == exp["magic"]
+                  and r["magic_detail"]["strip_count"] == 4
+                  and r["magic_detail"]["imgs_ok"] and r["magic_detail"]["unique_srcs"]
+                  and r["magic_detail"]["closed"]
+                  and r["magic_lightbox"]["open_index"].startswith("4")
+                  and r["magic_lightbox"]["after_next"].startswith("1")
+                  and r["magic_lightbox"]["after_prev"].startswith("4")
+                  and r["magic_lightbox"]["closed"]
+                  and r["hero_as_expected"]
+                  and not r["imgs_broken"] and not r["imgs_broken_after"] and not cons and not perr and not bad
                   and r["hrefs_as_expected"] and r["warn_as_expected"] and r["lightbox"]["closed"] and r["detail"]["closed"]
                   and r["detail"]["strip_current"] == 2 and r["lightbox"]["open_index"].startswith("2"))
         r["PASS"] = passed

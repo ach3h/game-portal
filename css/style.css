@@ -47,7 +47,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .section-head h2{margin:0;font:800 15px/1 var(--mono);letter-spacing:.2em;color:var(--muted)}
 .count{color:var(--yellow)}
 .host-chip{font:600 12px/1 var(--mono);color:var(--dim)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
+/* 4 款卡片在 1240px 容器内固定 2×2，避免 auto-fill 在 1440 宽屏下排成 3+1 留白 */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .loading,.error-box{grid-column:1/-1;padding:40px;text-align:center;font:700 14px var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius)}
 .blink{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 
