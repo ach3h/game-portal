@@ -2,6 +2,7 @@
   "portal": {
     "title": "ACH3H ARCADE",
     "subtitle": "个人游戏试玩大厅 · Sprite-Stacking 像素实验场",
+    "siteUrl": "https://achlab.top",
     "pagesBase": "https://ach3h.github.io"
   },
   "games": [
@@ -72,7 +73,7 @@
       "fallback": "https://ach3h.github.io/gta-demo/",
       "repo": "https://github.com/ach3h/gta-demo",
       "requiresSecureContext": true,
-      "secureNote": "Godot 4 网页版需要 HTTPS 安全上下文，当前为 HTTP 访问，可能无法启动。",
+      "secureNote": "Godot 4 网页版需要 HTTPS 安全上下文，当前为 HTTP 访问，可能无法启动。请通过 https://achlab.top/ 访问。",
       "platforms": ["桌面", "手机"],
       "tags": ["Godot 4", "GBA 像素风", "开放城市", "飞车漂移", "通缉追捕", "日夜循环", "触屏"],
       "summary": "《粉红警笛》· 米拉索湾之夜：GBA 像素风俯视角开放城市犯罪飞车游戏。Sprite Stacking 多层切片 + 相对相机的伪透视倾斜，街机驾驶与手刹漂移、上下车、行人、0–5 星通缉与警车追捕、雷达小地图，日夜循环霓虹夜景、5 槽武器与换弹、双主角切换与载具支线。",

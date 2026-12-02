@@ -11,15 +11,18 @@
   const IS_FILE = location.protocol === 'file:';
   const SECURE = window.isSecureContext === true;
   const HOST_MODE = IS_PAGES ? 'pages' : IS_FILE ? 'file' : 'self';
+  let SITE_URL = 'https://achlab.top';
+
+  const siteEntry = (g) => `${SITE_URL}${g.path}`;
 
   /** Decide where "立即试玩" goes for a game on the current host. */
   function resolveEntry(g) {
     if (HOST_MODE !== 'self') {
-      return { href: g.fallback, external: true, insecure: false, mode: 'pages' };
+      return { href: g.fallback, external: true, insecure: false, mode: 'pages', site: siteEntry(g) };
     }
     if (g.requiresSecureContext && !SECURE) {
-      // e.g. Godot 4 web export over plain HTTP: send to the HTTPS mirror, keep same-origin as secondary.
-      return { href: g.fallback, external: true, insecure: true, alt: g.path, mode: 'https-fallback' };
+      // Godot 4 over plain HTTP: prefer official HTTPS (achlab.top), keep GitHub Pages as backup.
+      return { href: siteEntry(g), external: true, insecure: true, alt: g.path, pages: g.fallback, mode: 'https-fallback' };
     }
     return { href: g.path, external: false, insecure: false, mode: 'same-origin' };
   }
@@ -31,9 +34,10 @@
     return `<div class="secure-warn" role="note" data-secure-warn="${esc(g.id)}">
       <span class="ico" aria-hidden="true">⚠️</span>
       <div><strong>需要 HTTPS：</strong>${esc(g.secureNote || '该游戏需要 HTTPS 安全上下文。')}
-        已自动为你切换到 HTTPS 备用入口。
+        请改用 <a href="${esc(SITE_URL)}/" target="_blank" rel="noopener">https://achlab.top/</a> 访问，已自动切换到 HTTPS 入口。
         <div class="links">
-          <a href="${esc(g.fallback)}" target="_blank" rel="noopener" data-role="https-fallback">🔒 HTTPS 备用入口直达 ↗</a>
+          <a href="${esc(e.href)}" target="_blank" rel="noopener" data-role="https-fallback">🔒 HTTPS 入口直达 ↗</a>
+          ${g.fallback ? `<a href="${esc(g.fallback)}" target="_blank" rel="noopener" data-role="pages-fallback">GitHub Pages 备用 ↗</a>` : ''}
           <a href="${esc(e.alt)}" data-role="same-origin">仍然打开 ${esc(e.alt)}</a>
         </div>
       </div>
@@ -86,7 +90,7 @@
       `<span class="pill">📷 <b>${shots}</b> 张实机截图</span>`,
       `<span class="pill">🖥️ 桌面 · 📱 手机</span>`,
     ].join('');
-    const label = HOST_MODE === 'pages' ? 'GitHub Pages · 游戏走 ach3h.github.io 独立仓库'
+    const label = HOST_MODE === 'pages' ? 'GitHub Pages 镜像 · 主站 achlab.top'
       : HOST_MODE === 'file' ? '本地文件 · 游戏走 GitHub Pages'
       : `${SECURE ? 'HTTPS' : 'HTTP'} · ${HOST} · 同域入口`;
     $('#hostChip').textContent = label;
@@ -134,6 +138,7 @@
             ${secureWarnHTML(g, e)}
             <a class="btn btn-play" style="--accent:${esc(g.accent)}" href="${esc(e.href)}"${linkAttrs(e)} data-play="${esc(g.id)}" data-mode="${e.mode}">▶ 立即试玩${e.insecure ? ' · HTTPS' : ''}</a>
             <div class="row">
+              ${HOST_MODE !== 'self' ? `<a class="btn btn-sm" href="${esc(siteEntry(g))}" target="_blank" rel="noopener">主站试玩 ↗</a>` : ''}
               ${e.href !== g.fallback ? `<a class="btn btn-sm" href="${esc(g.fallback)}" target="_blank" rel="noopener">备用入口 ↗</a>` : ''}
               ${HOST_MODE === 'self' && e.href !== g.path ? `<a class="btn btn-sm" href="${esc(g.path)}">同域入口 ${esc(g.path)}</a>` : ''}
               <a class="btn btn-sm" href="${esc(g.repo)}" target="_blank" rel="noopener">GitHub 源码 ↗</a>
@@ -241,11 +246,12 @@
     .then((r) => { if (!r.ok) throw new Error(`games.json HTTP ${r.status}`); return r.json(); })
     .then((data) => {
       GAMES = data.games || [];
+      if (data.portal?.siteUrl) SITE_URL = String(data.portal.siteUrl).replace(/\/$/, '');
       renderGrid();
       renderMeta(data.portal);
       const id = location.hash.slice(1);
       if (GAMES.some((g) => g.id === id)) openDetail(id);
-      window.PORTAL = { games: GAMES, resolveEntry, hostMode: HOST_MODE, secure: SECURE, openDetail, openLightbox };
+      window.PORTAL = { games: GAMES, resolveEntry, hostMode: HOST_MODE, secure: SECURE, siteUrl: SITE_URL, openDetail, openLightbox };
     })
     .catch((err) => {
       $('#gameGrid').innerHTML = `<div class="error-box">游戏列表加载失败：${esc(err.message)}<br><a href="">刷新重试</a></div>`;

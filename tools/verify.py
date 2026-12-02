@@ -1,11 +1,13 @@
 """Headless verification of the portal (desktop 1440x900 + mobile 390x844).
-Usage: python tools/verify.py <url> [--shots]   (uses system /usr/bin/google-chrome)"""
+Usage: python tools/verify.py [url] [--shots]   (uses system /usr/bin/google-chrome)
+Default url: https://achlab.top/"""
 import json, sys, time
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
-URL = sys.argv[1]
 SAVE = "--shots" in sys.argv
+args = [a for a in sys.argv[1:] if a != "--shots"]
+URL = args[0] if args else "https://achlab.top/"
 host = urlparse(URL).hostname or ""
 is_pages = host.endswith("github.io")
 VIEWS = {"desktop": dict(viewport={"width": 1440, "height": 900}, device_scale_factor=1),
@@ -77,7 +79,7 @@ with sync_playwright() as p:
         if is_pages:
             exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/"}
         else:
-            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://ach3h.github.io/gta-demo/"}
+            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/"}
         r["hrefs_as_expected"] = r["play_hrefs"] == exp
         r["warn_as_expected"] = r["pink_warn_on_card"] == (not r["secure"] and not is_pages) == r["detail"]["warn"]
         passed = (r["cards"] == 3 and not r["imgs_broken"] and not r["imgs_broken_after"] and not cons and not perr and not bad

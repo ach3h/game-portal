@@ -1,7 +1,7 @@
 """Capture live gameplay screenshots of the racing demo (deployed build)."""
 import sys, time
 from playwright.sync_api import sync_playwright
-URL = sys.argv[1] if len(sys.argv) > 1 else "http://43.108.10.135/racing/"
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://achlab.top/racing/"
 OUT = "/tmp/gp"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])

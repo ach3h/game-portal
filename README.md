@@ -2,8 +2,8 @@
 
 纯静态（HTML / CSS / 原生 JS）、数据驱动的游戏试玩大厅，桌面与手机浏览器自适应。
 
-- 线上（自建）：http://43.108.10.135/ — 游戏走同域 `/mecha/`、`/gta/`、`/racing/`
-- 线上（GitHub Pages）：https://ach3h.github.io/game-portal/ — 游戏走各自的 `https://ach3h.github.io/<repo>/`
+- 线上（主站 / 自建）：https://achlab.top/ （亦支持 https://www.achlab.top/）— 游戏走同域 `/mecha/`、`/gta/`、`/racing/`
+- 线上（GitHub Pages）：https://ach3h.github.io/game-portal/ — 游戏默认走各自的 `https://ach3h.github.io/<repo>/`，详情里提供主站 `https://achlab.top/...` 入口
 
 ## 目录
 
@@ -31,7 +31,7 @@ tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
 |---|---|---|
 | `*.github.io`（GitHub Pages）或 `file://` | `fallback`（ach3h.github.io/…） | `fallback` |
 | 自建服务器 + `window.isSecureContext`（HTTPS） | 同域 `path` | 同域 `/gta/` |
-| 自建服务器 + HTTP（非安全上下文） | 同域 `path` | 自动改为 HTTPS 备用入口，按钮旁显示醒目提示，并保留「仍然打开 /gta/」 |
+| 自建服务器 + HTTP（非安全上下文） | 同域 `path` | 自动改为 `https://achlab.top/gta/`，按钮旁提示改用 https://achlab.top/ 访问，并保留 GitHub Pages 备用与「仍然打开 /gta/」 |
 
 ## 部署到阿里云
 
@@ -39,3 +39,4 @@ tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
 tar czf - index.html games.json .nojekyll css js images | ssh -i ~/.ssh/aliyun_deploy_ed25519 admin@43.108.10.135 "tar xzf - -C /var/www/games --no-same-owner"
 ```
 （服务器未装 rsync）tar 只覆盖这几个路径，不删除任何文件，不触碰 `/var/www/games/{mecha,gta,racing}/`。
+SSH 主机仍用运维 IP `admin@43.108.10.135`；对外网页链接一律使用 `https://achlab.top/`。
