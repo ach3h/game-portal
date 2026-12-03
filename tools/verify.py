@@ -132,9 +132,9 @@ with sync_playwright() as p:
         r["hero_flat"] = hero_flat
         r["hero_as_expected"] = "4 款可玩" in hero_flat and "16 张实机截图" in hero_flat
         passed = (r["cards"] == 4 and r["ids"] == ["mecha", "pink-siren", "racing", "magic"]
-                  and r["magic_version"] == "v0.1"
+                  and r["magic_version"] == "v0.2.0"
                   and r["magic_detail"]["title"] == "元素画线肉鸽"
-                  and "v0.1" in r["magic_detail"]["version"]
+                  and "v0.2.0" in r["magic_detail"]["version"]
                   and r["magic_detail"]["play_href"] == exp["magic"]
                   and r["magic_detail"]["strip_count"] == 4
                   and r["magic_detail"]["imgs_ok"] and r["magic_detail"]["unique_srcs"]

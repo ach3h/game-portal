@@ -163,7 +163,7 @@
       "title": "元素画线肉鸽",
       "titleEn": "Element Roguelike",
       "logoText": "ELEMENT ROGUE",
-      "version": "v0.1",
+      "version": "v0.2.0",
       "engine": "HTML5 Canvas · ES Modules",
       "accent": "#b388ff",
       "path": "/magic/",
@@ -171,15 +171,15 @@
       "repo": "https://github.com/ach3h/element-roguelike",
       "requiresSecureContext": false,
       "platforms": ["桌面", "手机横屏"],
-      "tags": ["真像素", "肉鸽", "画线施法", "元素反应", "混沌天灾", "土墙破拆", "升级三选一", "手机横屏"],
-      "summary": "纯前端 HTML5 Canvas 32 色真像素横屏魔法肉鸽（v0.1），无需构建，原生适配 16:9～21:9 全面屏手机与桌面键鼠。左手摇杆移动、右手火 / 水 / 土切换，在战场上实时自由画线，扣 MP、耗尽自动断笔。土墙可阻挡并被敌人破坏；火+水→风旋，火+土→双倍耐久带伤熔岩墙，水+土→定身泥沼，火+水+土→混沌天灾爆发。打怪升级暂停，三选一构筑。",
+      "tags": ["真像素", "ER-64", "肉鸽", "画线施法", "元素反应", "共鸣柱", "混沌天灾", "升级三选一", "手机横屏"],
+      "summary": "纯前端 HTML5 Canvas 真像素横屏魔法肉鸽（v0.2.0 / ER-64 色板），无需构建，原生适配 16:9～21:9 全面屏手机与桌面键鼠。在暗影石殿战场上实时自由画线施法：扣 MP、耗尽自动断笔。火+水→风旋，火+土→带伤熔岩墙，水+土→定身泥沼，三元交叠→混沌天灾。三座元素共鸣柱可放大反应与天灾；对战自爆火灵、分裂毒菇、精英野猪王与熔岩三元素巨像。打怪升级暂停，三选一构筑。",
       "highlights": [
-        "32 色真像素横屏：逻辑高度 360，自适应 16:9～21:9，整数倍放大、无黑边",
+        "ER-64 真像素暗影石殿：逻辑高度 360，自适应 16:9～21:9，整数倍 NEAREST 放大、无黑边",
         "战场直接画线施法：火 / 水 / 土实时落笔，扣 MP，耗尽自动断笔，已落下的法术仍保留",
-        "元素反应：火+水→风旋牵引，火+土→双倍耐久带伤熔岩墙，水+土→减速并定身的泥沼",
-        "三元素交叠触发混沌天灾爆发；土墙阻挡敌人，也可被敌人破拆",
-        "打怪升级暂停，三选一强化卡构筑（无重复、跨类别保底）",
-        "桌面键鼠与手机横屏同步适配：左摇杆 + 右侧元素键（点按切换 / 拖出起笔）"
+        "元素反应：火+水→风旋牵引，火+土→带伤熔岩墙，水+土→减速并定身的泥沼；三元交叠触发混沌天灾",
+        "三座元素共鸣柱：异色画线放大反应（巨风旋 / 熔岩环 / 大泥沼），第三元素靠近则放大天灾",
+        "新怪物与 Boss：自爆火灵、分裂毒菇、精英野猪王、熔岩三元素巨像（顶部血条）",
+        "打怪升级暂停，三选一强化卡构筑；桌面键鼠与手机横屏同步适配（左摇杆 + 右侧元素键）"
       ],
       "controls": {
         "desktop": [
@@ -199,9 +199,9 @@
       },
       "cover": "images/magic/01-desktop-combat.webp",
       "screenshots": [
-        {"src": "images/magic/01-desktop-combat.webp", "thumb": "images/magic/01-desktop-combat.thumb.webp", "caption": "桌面 16:9 战斗 · 火线、水域与土墙"},
+        {"src": "images/magic/01-desktop-combat.webp", "thumb": "images/magic/01-desktop-combat.thumb.webp", "caption": "桌面 16:9 · 暗影石殿：火墙、水域、熔岩墙与土墙"},
         {"src": "images/magic/02-mobile-hud.webp", "thumb": "images/magic/02-mobile-hud.thumb.webp", "caption": "手机 20:9 横屏 · 左摇杆与右侧元素键"},
-        {"src": "images/magic/03-chaos-reaction.webp", "thumb": "images/magic/03-chaos-reaction.thumb.webp", "caption": "火+水+土三元交叠 · 混沌天灾爆发"},
+        {"src": "images/magic/03-chaos-reaction.webp", "thumb": "images/magic/03-chaos-reaction.thumb.webp", "caption": "Boss 熔岩三元素巨像 · 共鸣放大风旋与泥沼"},
         {"src": "images/magic/04-levelup-cards.webp", "thumb": "images/magic/04-levelup-cards.thumb.webp", "caption": "升级暂停 · 三选一强化卡"}
       ]
     }
