@@ -18,7 +18,8 @@
   /** Decide where "立即试玩" goes for a game on the current host. */
   function resolveEntry(g) {
     if (HOST_MODE !== 'self') {
-      return { href: g.fallback, external: true, insecure: false, mode: 'pages', site: siteEntry(g) };
+      // no GitHub Pages build for this game (fallback: null) → main site achlab.top is the entry
+      return { href: g.fallback || siteEntry(g), external: true, insecure: false, mode: g.fallback ? 'pages' : 'site', site: siteEntry(g) };
     }
     if (g.requiresSecureContext && !SECURE) {
       // Godot 4 over plain HTTP: prefer official HTTPS (achlab.top), keep GitHub Pages as backup.
@@ -27,6 +28,8 @@
     return { href: g.path, external: false, insecure: false, mode: 'same-origin' };
   }
 
+  // absolute URL so a url() inside a custom property can't be resolved against css/ instead of the page
+  const cssUrl = (src) => `url("${new URL(src, location.href).href}")`;
   const linkAttrs = (e) => (e.external ? ' target="_blank" rel="noopener"' : '');
 
   function secureWarnHTML(g, e) {
@@ -50,14 +53,32 @@
   let detailOpener = null;
 
   // ---------- render grid ----------
-  function cardHTML(g) {
+  const isPortrait = (g) => g.orientation === 'portrait';
+
+  /** Cover art: landscape = one cropped image; portrait = blurred backdrop + a row of uncropped phone screens. */
+  function coverHTML(g) {
+    if (!isPortrait(g)) {
+      return `<img src="${esc(g.cover)}" alt="《${esc(g.title)}》实机画面" width="640" height="360" decoding="async">`;
+    }
+    // cover screenshot first, then the rest; thumbs (390×844) are plenty for card-sized phones
+    const ci = Math.max(0, g.screenshots.findIndex((s) => s.src === g.cover));
+    const phones = [g.screenshots[ci], ...g.screenshots.filter((_, k) => k !== ci)].slice(0, 4).map((s) => s.thumb || s.src);
+    return `<img class="cover-blur" src="${esc(g.screenshots[0].thumb || g.cover)}" alt="" aria-hidden="true" decoding="async">
+        <span class="phones">${phones.map((src, i) =>
+          `<img class="phone" src="${esc(src)}" alt="《${esc(g.title)}》竖屏实机画面 ${i + 1}" width="390" height="844" decoding="async">`).join('')}</span>`;
+  }
+
+  function cardHTML(g, i, all) {
     const e = resolveEntry(g);
+    // odd number of games → the last card spans the full row on 2-column layouts (no lonely half-empty row)
+    const span = all.length % 2 === 1 && i === all.length - 1;
+    const cls = ['card', isPortrait(g) ? 'card--portrait' : '', span ? 'card--span' : ''].filter(Boolean).join(' ');
     const thumbs = g.screenshots.map((s, i) =>
       `<button type="button" data-lightbox="${esc(g.id)}" data-index="${i}" aria-label="放大查看：${esc(s.caption)}">
         <img src="${esc(s.thumb || s.src)}" alt="${esc(s.caption)}" loading="lazy" decoding="async" width="160" height="100"></button>`).join('');
-    return `<article class="card" style="--accent:${esc(g.accent)}" data-game="${esc(g.id)}">
+    return `<article class="${cls}" style="--accent:${esc(g.accent)}" data-game="${esc(g.id)}">
       <button type="button" class="card-cover" data-detail="${esc(g.id)}" aria-label="查看《${esc(g.title)}》详情">
-        <img src="${esc(g.cover)}" alt="《${esc(g.title)}》实机画面" width="640" height="360" decoding="async">
+        ${coverHTML(g)}
         <span class="shots-count">📷 ${g.screenshots.length}</span>
         <span class="cover-badges"><span class="logo-text">${esc(g.logoText)}</span><span class="ver">${esc(g.version)}</span></span>
       </button>
@@ -77,7 +98,7 @@
   }
 
   function renderGrid() {
-    $('#gameGrid').innerHTML = GAMES.map(cardHTML).join('');
+    $('#gameGrid').innerHTML = GAMES.map((g, i, all) => cardHTML(g, i, all)).join('');
     $('#gameCount').textContent = `· ${GAMES.length}`;
   }
 
@@ -138,8 +159,8 @@
             ${secureWarnHTML(g, e)}
             <a class="btn btn-play" style="--accent:${esc(g.accent)}" href="${esc(e.href)}"${linkAttrs(e)} data-play="${esc(g.id)}" data-mode="${e.mode}">▶ 立即试玩${e.insecure ? ' · HTTPS' : ''}</a>
             <div class="row">
-              ${HOST_MODE !== 'self' ? `<a class="btn btn-sm" href="${esc(siteEntry(g))}" target="_blank" rel="noopener">主站试玩 ↗</a>` : ''}
-              ${e.href !== g.fallback ? `<a class="btn btn-sm" href="${esc(g.fallback)}" target="_blank" rel="noopener">备用入口 ↗</a>` : ''}
+              ${HOST_MODE !== 'self' && e.href !== siteEntry(g) ? `<a class="btn btn-sm" href="${esc(siteEntry(g))}" target="_blank" rel="noopener">主站试玩 ↗</a>` : ''}
+              ${g.fallback && e.href !== g.fallback ? `<a class="btn btn-sm" href="${esc(g.fallback)}" target="_blank" rel="noopener">备用入口 ↗</a>` : ''}
               ${HOST_MODE === 'self' && e.href !== g.path ? `<a class="btn btn-sm" href="${esc(g.path)}">同域入口 ${esc(g.path)}</a>` : ''}
               <a class="btn btn-sm" href="${esc(g.repo)}" target="_blank" rel="noopener">GitHub 源码 ↗</a>
             </div>
@@ -149,6 +170,8 @@
     const m = $('#detail');
     const panel = $('.modal-panel', m);
     panel.style.setProperty('--accent', g.accent);
+    panel.classList.toggle('is-portrait', isPortrait(g));
+    $('.detail-hero', panel).style.setProperty('--hero-bg', cssUrl(g.screenshots[0].thumb || g.screenshots[0].src));
     m.hidden = false;
     document.body.classList.add('no-scroll');
     panel.scrollTop = 0;
@@ -164,6 +187,7 @@
     const img = $('#detailMainImg');
     img.src = s.src; img.alt = s.caption;
     $('.detail-main').dataset.index = i;
+    $('.detail-hero').style.setProperty('--hero-bg', cssUrl(s.thumb || s.src));
     document.querySelectorAll('.detail-strip button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
   }
 

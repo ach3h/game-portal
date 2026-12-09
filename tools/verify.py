@@ -3,7 +3,7 @@ Usage: python tools/verify.py [url] [--shots] [--tmp-shots]
   uses system /usr/bin/google-chrome
 Default url: https://achlab.top/
 --shots      write previews/portal-{desktop,mobile}*.png
---tmp-shots  write /tmp/portal-magic-local-{desktop,mobile}.png
+--tmp-shots  write /tmp/portal-autorace-local-{desktop,mobile}.png
 """
 import json, sys, time
 from urllib.parse import urlparse
@@ -49,12 +49,23 @@ with sync_playwright() as p:
         r["play_hrefs"] = pg.evaluate("Object.fromEntries([...document.querySelectorAll('.card [data-play]')].map(a => [a.dataset.play, a.getAttribute('href')]))")
         r["pink_warn_on_card"] = pg.locator('.card [data-secure-warn="pink-siren"]').count() > 0
         r["magic_version"] = pg.locator('.card[data-game="magic"] .ver').inner_text() if pg.locator('.card[data-game="magic"]').count() else ""
+        r["autorace_version"] = pg.locator('.card[data-game="autorace"] .ver').inner_text() if pg.locator('.card[data-game="autorace"]').count() else ""
+        # layout: 5th (portrait) card spans the full row on desktop; single column on mobile; phones uncropped
+        r["layout"] = pg.evaluate("""() => {
+          const grid = document.getElementById('gameGrid').getBoundingClientRect();
+          const cards = [...document.querySelectorAll('.card')].map(c => { const b = c.getBoundingClientRect(); return {id: c.dataset.game, w: Math.round(b.width), x: Math.round(b.left - grid.left), cls: c.className}; });
+          const ar = document.querySelector('.card[data-game="autorace"]');
+          const phones = [...ar.querySelectorAll('.phone')].filter(p => getComputedStyle(p).display !== 'none').map(p => { const b = p.getBoundingClientRect(); return {w: Math.round(b.width), h: Math.round(b.height), ok: p.complete && p.naturalWidth > 0}; });
+          const cover = ar.querySelector('.card-cover').getBoundingClientRect();
+          const inside = [...ar.querySelectorAll('.phone')].filter(p => getComputedStyle(p).display !== 'none').every(p => { const b = p.getBoundingClientRect(); return b.left >= cover.left - 1 && b.right <= cover.right + 1 && b.top >= cover.top - 1 && b.bottom <= cover.bottom + 1; });
+          return {grid_w: Math.round(grid.width), cards, phones, phones_inside_cover: inside};
+        }""")
         if SAVE:
             pg.screenshot(path=f"previews/portal-{name}.png", full_page=False)
             pg.screenshot(path=f"previews/portal-{name}-full.png", full_page=True)
         if SAVE_TMP and name in ("desktop", "mobile"):
-            # desktop: full page so the 2×2 card grid is visible; mobile: full page for the stacked cards
-            pg.screenshot(path=f"/tmp/portal-magic-local-{name}.png", full_page=True)
+            # full page: desktop shows the 2+2+1(full-row) grid, mobile the stacked single column
+            pg.screenshot(path=f"/tmp/portal-autorace-local-{name}.png", full_page=True)
         # lightbox: open first thumb of mecha, next, prev via keyboard (desktop) / buttons
         pg.locator('.card[data-game="mecha"] .thumbs button').nth(1).click()
         pg.wait_for_selector("#lightbox:not([hidden])")
@@ -117,21 +128,79 @@ with sync_playwright() as p:
                                "closed": pg.locator("#lightbox").is_hidden()}
         pg.locator("#detail .modal-close").click(); time.sleep(0.2)
         r["magic_detail"]["closed"] = pg.locator("#detail").is_hidden()
+        # autorace (portrait): detail strip cycling + lightbox zoom + links
+        pg.locator('.card[data-game="autorace"] .card-actions [data-detail]').click()
+        pg.wait_for_selector("#detail:not([hidden])")
+        pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+        ar_srcs, ar_ok = [], []
+        for i in range(4):
+            pg.locator(".detail-strip button").nth(i).click(); time.sleep(0.35)
+            pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+            ar_srcs.append(pg.get_attribute("#detailMainImg", "src"))
+            ar_ok.append(pg.evaluate("() => { const i = document.getElementById('detailMainImg'); return i.complete && i.naturalWidth > 0; }"))
+        r["autorace_detail"] = {
+            "title": pg.inner_text("#detailTitle").split("\n")[0],
+            "version": pg.evaluate("([...document.querySelectorAll('#detail .pill')].find(p => p.textContent.includes('版本')) || {}).textContent || ''"),
+            "play_href": pg.get_attribute("#detail [data-play]", "href"),
+            "strip_count": pg.locator(".detail-strip button").count(),
+            "srcs": ar_srcs, "imgs_ok": all(ar_ok), "unique_srcs": len(set(ar_srcs)) == 4,
+            "portrait_panel": pg.evaluate("document.querySelector('#detail .modal-panel').classList.contains('is-portrait')"),
+            "links": pg.evaluate("[...document.querySelectorAll('#detail .detail-actions a')].map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href'))"),
+            "has_touch_table": pg.locator("#detail .controls .ctl-table").count() == 2,
+        }
+        if SAVE_TMP: pg.screenshot(path=f"/tmp/portal-autorace-local-{name}-detail.png")
+        pg.locator(".detail-main").click()
+        pg.wait_for_selector("#lightbox:not([hidden])")
+        pg.wait_for_function("document.getElementById('lbImg').complete && document.getElementById('lbImg').naturalWidth > 0")
+        a_idx1 = pg.inner_text("#lbIndex")
+        pg.locator("[data-lb-next]").click(); time.sleep(0.3)
+        pg.wait_for_function("document.getElementById('lbImg').complete && document.getElementById('lbImg').naturalWidth > 0")
+        a_idx2 = pg.inner_text("#lbIndex")
+        pg.locator("[data-lb-prev]").click(); time.sleep(0.3)
+        a_idx3 = pg.inner_text("#lbIndex")
+        if SAVE_TMP: pg.screenshot(path=f"/tmp/portal-autorace-local-{name}-lightbox.png")
+        pg.keyboard.press("Escape"); time.sleep(0.2)
+        r["autorace_lightbox"] = {"open_index": a_idx1, "after_next": a_idx2, "after_prev": a_idx3, "closed": pg.locator("#lightbox").is_hidden()}
+        pg.locator("#detail .modal-close").click(); time.sleep(0.2)
+        r["autorace_detail"]["closed"] = pg.locator("#detail").is_hidden()
+        # card thumbs → lightbox (2nd thumb)
+        pg.locator('.card[data-game="autorace"] .thumbs button').nth(1).click()
+        pg.wait_for_selector("#lightbox:not([hidden])")
+        r["autorace_lightbox"]["thumb_open"] = pg.inner_text("#lbIndex")
+        pg.keyboard.press("Escape"); time.sleep(0.2)
         imgs2 = check_imgs(pg)
         r["imgs_broken_after"] = [i["src"] for i in imgs2 if not i["ok"]]
         r["console_errors"], r["page_errors"], r["http_errors"] = cons, perr, bad
         # expectations
         exp = {}
         if is_pages:
-            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/"}
+            # autorace has no GitHub Pages build → Pages portal links to the main site
+            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/", "autorace": "https://achlab.top/autorace/"}
         else:
-            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/"}
+            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/", "autorace": "/autorace/"}
         r["hrefs_as_expected"] = r["play_hrefs"] == exp
         r["warn_as_expected"] = r["pink_warn_on_card"] == (not r["secure"] and not is_pages) == r["detail"]["warn"]
         hero_flat = " ".join(r["hero"].split())
         r["hero_flat"] = hero_flat
-        r["hero_as_expected"] = "4 款可玩" in hero_flat and "16 张实机截图" in hero_flat
-        passed = (r["cards"] == 4 and r["ids"] == ["mecha", "pink-siren", "racing", "magic"]
+        r["hero_as_expected"] = "5 款可玩" in hero_flat and "20 张实机截图" in hero_flat
+        L = r["layout"]; ar_card = L["cards"][-1] if L["cards"] else {}
+        if name == "desktop":   # 2 columns; 5th card full row
+            layout_ok = (ar_card.get("id") == "autorace" and abs(ar_card["w"] - L["grid_w"]) <= 2
+                         and all(c["w"] < L["grid_w"] * 0.6 for c in L["cards"][:4]) and len(L["phones"]) == 4)
+        else:                   # single column, every card full width
+            layout_ok = all(abs(c["w"] - L["grid_w"]) <= 2 for c in L["cards"]) and len(L["phones"]) == 3
+        r["layout_ok"] = (layout_ok and "card--portrait" in ar_card.get("cls", "") and L["phones_inside_cover"]
+                          and all(p["ok"] and 2.0 < p["h"] / max(p["w"], 1) < 2.3 for p in L["phones"]))
+        AD, AL = r["autorace_detail"], r["autorace_lightbox"]
+        r["autorace_ok"] = (r["autorace_version"] == "v0.1" and AD["title"] == "自动赛车肉鸽" and "v0.1" in AD["version"]
+                            and AD["play_href"] == exp["autorace"] and AD["strip_count"] == 4 and AD["imgs_ok"] and AD["unique_srcs"]
+                            and AD["portrait_panel"] and AD["has_touch_table"] and AD["closed"]
+                            and any("github.com/ach3h/auto-racing-roguelike" in x for x in AD["links"])
+                            and not any("备用入口" in x for x in AD["links"])
+                            and AL["open_index"].startswith("4") and AL["after_next"].startswith("1") and AL["after_prev"].startswith("4")
+                            and AL["closed"] and AL["thumb_open"].startswith("2"))
+        passed = (r["cards"] == 5 and r["ids"] == ["mecha", "pink-siren", "racing", "magic", "autorace"]
+                  and r["layout_ok"] and r["autorace_ok"]
                   and r["magic_version"] == "v0.2.0"
                   and r["magic_detail"]["title"] == "元素画线肉鸽"
                   and "v0.2.0" in r["magic_detail"]["version"]

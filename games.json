@@ -204,6 +204,56 @@
         {"src": "images/magic/03-chaos-reaction.webp", "thumb": "images/magic/03-chaos-reaction.thumb.webp", "caption": "Boss 熔岩三元素巨像 · 共鸣放大风旋与泥沼"},
         {"src": "images/magic/04-levelup-cards.webp", "thumb": "images/magic/04-levelup-cards.thumb.webp", "caption": "升级暂停 · 三选一强化卡"}
       ]
+    },
+    {
+      "id": "autorace",
+      "title": "自动赛车肉鸽",
+      "titleEn": "Auto Racing Roguelike",
+      "logoText": "AUTO RACE",
+      "version": "v0.1",
+      "engine": "HTML5 Canvas2D + DOM · ES Modules",
+      "accent": "#ff8a2a",
+      "orientation": "portrait",
+      "path": "/autorace/",
+      "fallback": null,
+      "repo": "https://github.com/ach3h/auto-racing-roguelike",
+      "requiresSecureContext": false,
+      "platforms": ["手机竖屏", "桌面"],
+      "tags": ["竖屏", "手机优先", "自动比赛", "F1 圈数制", "实时抽卡", "品牌套装", "进站换胎", "像素风"],
+      "summary": "赛车自动比赛，按 F1 圈数制跑满 25 圈：你从 10 台车的末位发车，赛车自己开、自己超车，你只管用每圈攒下的积分在比赛中抽卡拿强化——三选一装上引擎 / 空力 / 刹车等 6 槽部件或技能，凑齐赤焰、苍穹、磐石、伏特品牌的 2 / 3 件套，再规划进站换胎，最终赢下比赛。竖屏 HTML5，手机优先，桌面也能玩。",
+      "highlights": [
+        "F1 圈数制自动比赛：25 圈、10 台车、末位第 10 位发车，赛车自动驾驶并在两段超车区按属性判定超车",
+        "比赛中实时抽卡：发车 10 积分、每过一圈 +10，抽签价格逐次递增；三选一 6 秒内不选会超时扣分",
+        "25 张卡（15 部件 + 10 技能）：6 个部件槽，重复抽到同款自动升级到 Lv3；技能手牌 3 张随时释放",
+        "4 大品牌套装：赤焰 / 苍穹 / 磐石 / 伏特各有 2 件套与 3 件套效果，集齐 3 件套整车换涂装",
+        "软 / 中 / 硬三种轮胎磨损与悬崖，预约进站、4 秒内选胎，比拼进站策略",
+        "像素风晨星环道，跟拍镜头 + 超车特写、领奖台结算与 WebAudio 合成音效"
+      ],
+      "controls": {
+        "desktop": [
+          ["鼠标点击", "与触屏相同：抽签 / 选卡 / 技能 / 进站"],
+          ["空格 / D", "抽签"],
+          ["1 / 2 / 3", "三选一选卡（选胎时为 软 / 中 / 硬）"],
+          ["S", "跳过本次抽卡"],
+          ["Q / W / E / R", "释放第 1–4 个技能槽"],
+          ["P", "预约进站（再按取消）"]
+        ],
+        "touch": [
+          ["抽签按钮", "花积分抽一次三选一卡"],
+          ["点卡片 / 跳过", "选择强化 / 放弃本次（6 秒超时扣分）"],
+          ["技能槽", "点按释放；长按查看技能说明"],
+          ["进站", "预约进站（再点取消），进站时 4 秒内点软 / 中 / 硬选胎"],
+          ["排行榜", "点按折叠 / 展开"],
+          ["竖屏", "手机竖屏游玩；桌面居中竖屏显示"]
+        ]
+      },
+      "cover": "images/autorace/01-title.webp",
+      "screenshots": [
+        {"src": "images/autorace/01-title.webp", "thumb": "images/autorace/01-title.thumb.webp", "caption": "标题画面 · 25 圈 · 末位发车 · 实时抽卡构筑"},
+        {"src": "images/autorace/02-race-auto.webp", "thumb": "images/autorace/02-race-auto.thumb.webp", "caption": "自动比赛 · LAP 1/25 末位起步，攒积分抽签"},
+        {"src": "images/autorace/03-build.webp", "thumb": "images/autorace/03-build.thumb.webp", "caption": "构筑面板 · 6 槽部件与品牌套装进度"},
+        {"src": "images/autorace/04-result.webp", "thumb": "images/autorace/04-result.thumb.webp", "caption": "完赛结算 · 领奖台、比赛数据与最终构筑"}
+      ]
     }
   ]
 }
