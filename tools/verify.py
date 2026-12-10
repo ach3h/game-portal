@@ -1,9 +1,10 @@
 """Headless verification of the portal (desktop 1440x900 + mobile 390x844).
-Usage: python tools/verify.py [url] [--shots] [--tmp-shots]
+Usage: python tools/verify.py [url] [--shots] [--tmp-shots] [--shot-dir DIR] [--shot-tag TAG]
   uses system /usr/bin/google-chrome
 Default url: https://achlab.top/
 --shots      write previews/portal-{desktop,mobile}*.png
---tmp-shots  write /tmp/portal-autorace-local-{desktop,mobile}.png
+--tmp-shots  write <shot-dir>/portal-autorace-<tag>-{desktop,mobile}[-detail|-lightbox].png
+             (default shot-dir /tmp, tag "local")
 """
 import json, sys, time
 from urllib.parse import urlparse
@@ -11,6 +12,13 @@ from playwright.sync_api import sync_playwright
 
 SAVE = "--shots" in sys.argv
 SAVE_TMP = "--tmp-shots" in sys.argv
+def _opt(flag, default):
+    if flag in sys.argv:
+        i = sys.argv.index(flag); v = sys.argv[i + 1]; del sys.argv[i:i + 2]; return v
+    return default
+SHOT_DIR = _opt("--shot-dir", "/tmp").rstrip("/")
+SHOT_TAG = _opt("--shot-tag", "local")
+SHOT = lambda name, suffix="": f"{SHOT_DIR}/portal-autorace-{SHOT_TAG}-{name}{suffix}.png"
 args = [a for a in sys.argv[1:] if a not in ("--shots", "--tmp-shots")]
 URL = args[0] if args else "https://achlab.top/"
 host = urlparse(URL).hostname or ""
@@ -58,14 +66,21 @@ with sync_playwright() as p:
           const phones = [...ar.querySelectorAll('.phone')].filter(p => getComputedStyle(p).display !== 'none').map(p => { const b = p.getBoundingClientRect(); return {w: Math.round(b.width), h: Math.round(b.height), ok: p.complete && p.naturalWidth > 0}; });
           const cover = ar.querySelector('.card-cover').getBoundingClientRect();
           const inside = [...ar.querySelectorAll('.phone')].filter(p => getComputedStyle(p).display !== 'none').every(p => { const b = p.getBoundingClientRect(); return b.left >= cover.left - 1 && b.right <= cover.right + 1 && b.top >= cover.top - 1 && b.bottom <= cover.bottom + 1; });
-          return {grid_w: Math.round(grid.width), cards, phones, phones_inside_cover: inside};
+          // landscape logo cover (圈速狂飙 Logo A): loaded, 16:9, drawn uncropped (object-fit: contain) inside the cover box
+          const art = ar.querySelector('.cover-art');
+          const cover_art = art ? {ok: art.complete && art.naturalWidth > 0, ratio: +(art.naturalWidth / art.naturalHeight).toFixed(3),
+                                   fit: getComputedStyle(art).objectFit, box_w: Math.round(cover.width), box_h: Math.round(cover.height), src: art.getAttribute('src')} : null;
+          // placeholder English name / old name must not be visible anywhere on the page
+          const txt = document.body.innerText;
+          return {grid_w: Math.round(grid.width), cards, phones, phones_inside_cover: inside, cover_art,
+                  lap_rush_visible: /lap ?rush/i.test(txt), old_name_visible: txt.includes('自动赛车肉鸽') || /auto ?rac(e|ing)/i.test(txt)};
         }""")
         if SAVE:
             pg.screenshot(path=f"previews/portal-{name}.png", full_page=False)
             pg.screenshot(path=f"previews/portal-{name}-full.png", full_page=True)
         if SAVE_TMP and name in ("desktop", "mobile"):
             # full page: desktop shows the 2+2+1(full-row) grid, mobile the stacked single column
-            pg.screenshot(path=f"/tmp/portal-autorace-local-{name}.png", full_page=True)
+            pg.screenshot(path=SHOT(name), full_page=True)
         # lightbox: open first thumb of mecha, next, prev via keyboard (desktop) / buttons
         pg.locator('.card[data-game="mecha"] .thumbs button').nth(1).click()
         pg.wait_for_selector("#lightbox:not([hidden])")
@@ -147,8 +162,10 @@ with sync_playwright() as p:
             "portrait_panel": pg.evaluate("document.querySelector('#detail .modal-panel').classList.contains('is-portrait')"),
             "links": pg.evaluate("[...document.querySelectorAll('#detail .detail-actions a')].map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href'))"),
             "has_touch_table": pg.locator("#detail .controls .ctl-table").count() == 2,
+            "detail_cover_ok": pg.evaluate("(() => { const i = document.querySelector('#detail .detail-cover'); return !!i && i.complete && i.naturalWidth > 0; })()"),
+            "lap_rush_visible": pg.evaluate("/lap\\s*rush/i.test(document.getElementById('detail').innerText)"),
         }
-        if SAVE_TMP: pg.screenshot(path=f"/tmp/portal-autorace-local-{name}-detail.png")
+        if SAVE_TMP: pg.screenshot(path=SHOT(name, "-detail"))
         pg.locator(".detail-main").click()
         pg.wait_for_selector("#lightbox:not([hidden])")
         pg.wait_for_function("document.getElementById('lbImg').complete && document.getElementById('lbImg').naturalWidth > 0")
@@ -158,7 +175,7 @@ with sync_playwright() as p:
         a_idx2 = pg.inner_text("#lbIndex")
         pg.locator("[data-lb-prev]").click(); time.sleep(0.3)
         a_idx3 = pg.inner_text("#lbIndex")
-        if SAVE_TMP: pg.screenshot(path=f"/tmp/portal-autorace-local-{name}-lightbox.png")
+        if SAVE_TMP: pg.screenshot(path=SHOT(name, "-lightbox"))
         pg.keyboard.press("Escape"); time.sleep(0.2)
         r["autorace_lightbox"] = {"open_index": a_idx1, "after_next": a_idx2, "after_prev": a_idx3, "closed": pg.locator("#lightbox").is_hidden()}
         pg.locator("#detail .modal-close").click(); time.sleep(0.2)
@@ -186,13 +203,16 @@ with sync_playwright() as p:
         L = r["layout"]; ar_card = L["cards"][-1] if L["cards"] else {}
         if name == "desktop":   # 2 columns; 5th card full row
             layout_ok = (ar_card.get("id") == "autorace" and abs(ar_card["w"] - L["grid_w"]) <= 2
-                         and all(c["w"] < L["grid_w"] * 0.6 for c in L["cards"][:4]) and len(L["phones"]) == 4)
+                         and all(c["w"] < L["grid_w"] * 0.6 for c in L["cards"][:4]))
         else:                   # single column, every card full width
-            layout_ok = all(abs(c["w"] - L["grid_w"]) <= 2 for c in L["cards"]) and len(L["phones"]) == 3
-        r["layout_ok"] = (layout_ok and "card--portrait" in ar_card.get("cls", "") and L["phones_inside_cover"]
-                          and all(p["ok"] and 2.0 < p["h"] / max(p["w"], 1) < 2.3 for p in L["phones"]))
+            layout_ok = all(abs(c["w"] - L["grid_w"]) <= 2 for c in L["cards"])
+        CA = L["cover_art"] or {}
+        r["layout_ok"] = (layout_ok and "card--portrait" in ar_card.get("cls", "") and "cover--landscape" in ar_card.get("cls", "")
+                          and not L["phones"] and CA.get("ok") and abs(CA.get("ratio", 0) - 16 / 9) < 0.01 and CA.get("fit") == "contain"
+                          and not L["lap_rush_visible"] and not L["old_name_visible"])
         AD, AL = r["autorace_detail"], r["autorace_lightbox"]
-        r["autorace_ok"] = (r["autorace_version"] == "v0.1" and AD["title"] == "自动赛车肉鸽" and "v0.1" in AD["version"]
+        r["autorace_ok"] = (r["autorace_version"] == "v1.3" and AD["title"] == "圈速狂飙" and "v1.3" in AD["version"]
+                            and AD["detail_cover_ok"] and not AD["lap_rush_visible"]
                             and AD["play_href"] == exp["autorace"] and AD["strip_count"] == 4 and AD["imgs_ok"] and AD["unique_srcs"]
                             and AD["portrait_panel"] and AD["has_touch_table"] and AD["closed"]
                             and any("github.com/ach3h/auto-racing-roguelike" in x for x in AD["links"])

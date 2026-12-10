@@ -3,7 +3,7 @@
 纯静态（HTML / CSS / 原生 JS）、数据驱动的游戏试玩大厅，桌面与手机浏览器自适应。
 
 - 线上（主站 / 自建）：https://achlab.top/ （亦支持 https://www.achlab.top/）— 游戏走同域 `/mecha/`、`/gta/`、`/racing/`、`/magic/`、`/autorace/`
-- 线上（GitHub Pages）：https://ach3h.github.io/game-portal/ — 游戏默认走各自的 `https://ach3h.github.io/<repo>/`（没有 Pages 的游戏如自动赛车肉鸽直接走主站），详情里提供主站 `https://achlab.top/...` 入口
+- 线上（GitHub Pages）：https://ach3h.github.io/game-portal/ — 游戏默认走各自的 `https://ach3h.github.io/<repo>/`（没有 Pages 的游戏如圈速狂飙直接走主站），详情里提供主站 `https://achlab.top/...` 入口
 
 ## 目录
 
@@ -14,7 +14,7 @@ js/app.js         读取 games.json → 渲染；入口解析；详情 / 灯箱 
 games.json        ★ 全部游戏数据（标题、版本、简介、标签、操作、截图、入口）
 images/<id>/      实机截图（WebP，大图 ≤1600px + .thumb.webp 缩略图；竖屏游戏为 780×1688 + 390×844 无损）
 previews/         线上验证截图（tools/verify.py 生成）
-tools/verify.py   Playwright + 系统 Chrome 无头验证（桌面 1440×900 / 手机 390×844）
+tools/verify.py   Playwright + 系统 Chrome 无头验证（桌面 1440×900 / 手机 390×844）；`--tmp-shots --shot-dir DIR --shot-tag TAG` 存预览图
 tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
 ```
 
@@ -24,6 +24,9 @@ tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
 2. 在 `games.json` 的 `games` 数组追加一条（参照现有字段：`path` 同域入口、`fallback` GitHub Pages 入口
    （该游戏没有 GitHub Pages 时填 `null`，GitHub Pages 大厅会改走主站 `https://achlab.top<path>`）、
    `requiresSecureContext` 是否必须 HTTPS、`orientation: "portrait"` 竖屏游戏）。
+   - 英文名未定时加 `titleEnTentative: true`（如圈速狂飙的占位名 Lap Rush）：页面上不显示英文名，只留在数据里。
+   - 竖屏游戏配横版 Logo / 主视觉封面时加 `coverOrientation: "landscape"`（可选 `coverThumb`）：卡片封面按 16:9 完整显示
+     （整行卡用同图模糊垫底，不裁切），详情里在标题上方显示封面；截图、缩略图、灯箱仍按竖屏处理。
 3. 布局自动适配：卡片 2 列；总数为奇数时最后一张卡横跨整行（左封面 + 右信息）。
    竖屏游戏的封面为「模糊背景 + 一排不裁切的手机截图」（普通卡 3 张、整行卡 4 张），缩略图 / 详情 / 灯箱也按竖屏比例显示。
 4. 部署：只同步 `index.html css js images games.json` 到服务器 `/var/www/games/`。

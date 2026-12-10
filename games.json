@@ -207,52 +207,60 @@
     },
     {
       "id": "autorace",
-      "title": "自动赛车肉鸽",
-      "titleEn": "Auto Racing Roguelike",
-      "logoText": "AUTO RACE",
-      "version": "v0.1",
+      "title": "圈速狂飙",
+      "titleEn": "Lap Rush",
+      "titleEnTentative": true,
+      "titleEnNote": "英文名待定，Lap Rush 仅为占位名；titleEnTentative=true 时页面不显示英文名",
+      "logoText": "",
+      "version": "v1.3",
       "engine": "HTML5 Canvas2D + DOM · ES Modules",
       "accent": "#ff8a2a",
       "orientation": "portrait",
+      "coverOrientation": "landscape",
       "path": "/autorace/",
       "fallback": null,
       "repo": "https://github.com/ach3h/auto-racing-roguelike",
       "requiresSecureContext": false,
       "platforms": ["手机竖屏", "桌面"],
-      "tags": ["竖屏", "手机优先", "自动比赛", "F1 圈数制", "实时抽卡", "品牌套装", "进站换胎", "像素风"],
-      "summary": "赛车自动比赛，按 F1 圈数制跑满 25 圈：你从 10 台车的末位发车，赛车自己开、自己超车，你只管用每圈攒下的积分在比赛中抽卡拿强化——三选一装上引擎 / 空力 / 刹车等 6 槽部件或技能，凑齐赤焰、苍穹、磐石、伏特品牌的 2 / 3 件套，再规划进站换胎，最终赢下比赛。竖屏 HTML5，手机优先，桌面也能玩。",
+      "tags": ["竖屏", "手机优先", "15 秒一圈", "发车灯起步", "换胎小游戏", "F1 圈数制", "实时抽卡", "品牌套装"],
+      "summary": "赛车自动比赛，按 F1 圈数制跑满 25 圈，v1.3 起每圈只要约 15 秒，节奏更快：4 盏红灯依次亮起、转绿瞬间按「起步」抢出完美起步；比赛中用过线积分抽卡拿强化，三选一装上 6 槽部件或技能，凑齐赤焰、苍穹、磐石、伏特品牌的 2 / 3 件套；进站时玩一把换胎时机小游戏，点中金区立刻出站。从 10 台车的末位发车，赢下比赛。竖屏 HTML5，手机优先，桌面也能玩。",
       "highlights": [
-        "F1 圈数制自动比赛：25 圈、10 台车、末位第 10 位发车，赛车自动驾驶并在两段超车区按属性判定超车",
-        "比赛中实时抽卡：发车 10 积分、每过一圈 +10，抽签价格逐次递增；三选一 6 秒内不选会超时扣分",
-        "25 张卡（15 部件 + 10 技能）：6 个部件槽，重复抽到同款自动升级到 Lv3；技能手牌 3 张随时释放",
-        "4 大品牌套装：赤焰 / 苍穹 / 磐石 / 伏特各有 2 件套与 3 件套效果，集齐 3 件套整车换涂装",
-        "软 / 中 / 硬三种轮胎磨损与悬崖，预约进站、4 秒内选胎，比拼进站策略",
-        "像素风晨星环道，跟拍镜头 + 超车特写、领奖台结算与 WebAudio 合成音效"
+        "v1.3 快节奏：基础圈速 15 秒，赛道缩短为 3500 单位，3 个按比例分布的超车区 + 维修区，25 圈约 6 分钟一局",
+        "v1.3 发车灯：4 盏红灯每 0.5 秒点亮一盏，随机延迟后转绿；绿灯后 0.3 秒内按「起步」= 完美起步（短时加速 + 特写），太慢起步失误，抢跑要等 0.8 秒",
+        "v1.3 换胎小游戏：停进车位后指针 1 秒扫过时机条，点中金区立刻出站、绿区只多 0.3 秒，失手要多停；期间抽卡倒计时暂停、技能禁用",
+        "比赛中实时抽卡：发车 10 积分，过线奖励随圈数递增，抽签价格逐次上涨；三选一 4 秒内不选会超时扣分",
+        "25 张卡（15 部件 + 10 技能）：6 个部件槽，重复抽到同款升级到 Lv3；4 大品牌 2 / 3 件套，集齐 3 件套整车换涂装",
+        "软 / 中 / 硬三种轮胎磨损与悬崖，预约进站选胎，比拼进站策略"
       ],
       "controls": {
         "desktop": [
-          ["鼠标点击", "与触屏相同：抽签 / 选卡 / 技能 / 进站"],
-          ["空格 / D", "抽签"],
+          ["空格", "发车时：起步（绿灯后按）"],
+          ["鼠标点击", "与触屏相同：起步 / 抽签 / 选卡 / 技能 / 进站 / 换胎时机条"],
+          ["空格 / D", "比赛中：抽签"],
           ["1 / 2 / 3", "三选一选卡（选胎时为 软 / 中 / 硬）"],
           ["S", "跳过本次抽卡"],
-          ["Q / W / E / R", "释放第 1–4 个技能槽"],
+          ["Q / W / E / R", "释放技能槽"],
           ["P", "预约进站（再按取消）"]
         ],
         "touch": [
+          ["起步按钮", "发车灯转绿后点按，越快越好（绿灯前按 = 抢跑）"],
           ["抽签按钮", "花积分抽一次三选一卡"],
-          ["点卡片 / 跳过", "选择强化 / 放弃本次（6 秒超时扣分）"],
+          ["点卡片 / 跳过", "选择强化 / 放弃本次（4 秒超时扣分）"],
           ["技能槽", "点按释放；长按查看技能说明"],
-          ["进站", "预约进站（再点取消），进站时 4 秒内点软 / 中 / 硬选胎"],
-          ["排行榜", "点按折叠 / 展开"],
+          ["进站", "预约进站（再点取消），进站时点软 / 中 / 硬选胎"],
+          ["换胎时机条", "停进车位后，指针进绿区时点操作区，金区立刻出站"],
           ["竖屏", "手机竖屏游玩；桌面居中竖屏显示"]
         ]
       },
-      "cover": "images/autorace/01-title.webp",
+      "cover": "images/autorace/cover-logo-a.webp",
+      "coverThumb": "images/autorace/cover-logo-a.thumb.webp",
+      "coverSquare": "images/autorace/cover-logo-a-512.webp",
+      "coverSquareThumb": "images/autorace/cover-logo-a-512.thumb.webp",
       "screenshots": [
-        {"src": "images/autorace/01-title.webp", "thumb": "images/autorace/01-title.thumb.webp", "caption": "标题画面 · 25 圈 · 末位发车 · 实时抽卡构筑"},
-        {"src": "images/autorace/02-race-auto.webp", "thumb": "images/autorace/02-race-auto.thumb.webp", "caption": "自动比赛 · LAP 1/25 末位起步，攒积分抽签"},
-        {"src": "images/autorace/03-build.webp", "thumb": "images/autorace/03-build.thumb.webp", "caption": "构筑面板 · 6 槽部件与品牌套装进度"},
-        {"src": "images/autorace/04-result.webp", "thumb": "images/autorace/04-result.thumb.webp", "caption": "完赛结算 · 领奖台、比赛数据与最终构筑"}
+        {"src": "images/autorace/01-launch-lights.webp", "thumb": "images/autorace/01-launch-lights.thumb.webp", "caption": "v1.3 发车灯 · 转绿后按「起步」，0.158 s 完美起步"},
+        {"src": "images/autorace/02-draft-offer.webp", "thumb": "images/autorace/02-draft-offer.thumb.webp", "caption": "比赛中抽卡 · 三选一强化，限时选择"},
+        {"src": "images/autorace/03-pit-minigame.webp", "thumb": "images/autorace/03-pit-minigame.thumb.webp", "caption": "v1.3 换胎小游戏 · 指针进绿区时点击，金区立刻出站"},
+        {"src": "images/autorace/04-midrace-set.webp", "thumb": "images/autorace/04-midrace-set.thumb.webp", "caption": "第 13 圈升至 P6 · 赤焰 3 件套生效，6 槽部件全满"}
       ]
     }
   ]

@@ -54,11 +54,20 @@
 
   // ---------- render grid ----------
   const isPortrait = (g) => g.orientation === 'portrait';
+  // portrait game whose cover is a landscape key-art / logo (e.g. 圈速狂飙 Logo A 16:9) — screenshots stay portrait
+  const hasLandscapeCover = (g) => isPortrait(g) && g.coverOrientation === 'landscape';
+  // a tentative (placeholder) English name is never shown in the UI
+  const enName = (g) => (g.titleEnTentative ? '' : g.titleEn || '');
 
   /** Cover art: landscape = one cropped image; portrait = blurred backdrop + a row of uncropped phone screens. */
   function coverHTML(g) {
     if (!isPortrait(g)) {
       return `<img src="${esc(g.cover)}" alt="《${esc(g.title)}》实机画面" width="640" height="360" decoding="async">`;
+    }
+    if (hasLandscapeCover(g)) {
+      // blurred copy fills any spare area when the cover box isn't exactly 16:9 (full-row card); art itself is never cropped
+      return `<img class="cover-blur" src="${esc(g.coverThumb || g.cover)}" alt="" aria-hidden="true" decoding="async">
+        <img class="cover-art" src="${esc(g.cover)}" alt="《${esc(g.title)}》封面" width="1280" height="720" decoding="async">`;
     }
     // cover screenshot first, then the rest; thumbs (390×844) are plenty for card-sized phones
     const ci = Math.max(0, g.screenshots.findIndex((s) => s.src === g.cover));
@@ -72,7 +81,7 @@
     const e = resolveEntry(g);
     // odd number of games → the last card spans the full row on 2-column layouts (no lonely half-empty row)
     const span = all.length % 2 === 1 && i === all.length - 1;
-    const cls = ['card', isPortrait(g) ? 'card--portrait' : '', span ? 'card--span' : ''].filter(Boolean).join(' ');
+    const cls = ['card', isPortrait(g) ? 'card--portrait' : '', hasLandscapeCover(g) ? 'cover--landscape' : '', span ? 'card--span' : ''].filter(Boolean).join(' ');
     const thumbs = g.screenshots.map((s, i) =>
       `<button type="button" data-lightbox="${esc(g.id)}" data-index="${i}" aria-label="放大查看：${esc(s.caption)}">
         <img src="${esc(s.thumb || s.src)}" alt="${esc(s.caption)}" loading="lazy" decoding="async" width="160" height="100"></button>`).join('');
@@ -80,10 +89,10 @@
       <button type="button" class="card-cover" data-detail="${esc(g.id)}" aria-label="查看《${esc(g.title)}》详情">
         ${coverHTML(g)}
         <span class="shots-count">📷 ${g.screenshots.length}</span>
-        <span class="cover-badges"><span class="logo-text">${esc(g.logoText)}</span><span class="ver">${esc(g.version)}</span></span>
+        <span class="cover-badges">${g.logoText ? `<span class="logo-text">${esc(g.logoText)}</span>` : '<span></span>'}<span class="ver">${esc(g.version)}</span></span>
       </button>
       <div class="card-body">
-        <h3 class="card-title">${esc(g.title)}<small>${esc(g.titleEn)} · ${esc(g.engine)}</small></h3>
+        <h3 class="card-title">${esc(g.title)}<small>${[enName(g), g.engine].filter(Boolean).map(esc).join(' · ')}</small></h3>
         <p class="card-summary">${esc(g.summary)}</p>
         <ul class="tags">${g.tags.slice(0, 5).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
         <div class="thumbs">${thumbs}</div>
@@ -140,7 +149,8 @@
       <div class="detail-strip">${strip}</div>
       <div class="detail-content">
         <div>
-          <h2 id="detailTitle">${esc(g.title)}<small>${esc(g.titleEn)}</small></h2>
+          ${hasLandscapeCover(g) ? `<img class="detail-cover" src="${esc(g.coverThumb || g.cover)}" alt="《${esc(g.title)}》封面" width="640" height="360" decoding="async">` : ''}
+          <h2 id="detailTitle">${esc(g.title)}${enName(g) ? `<small>${esc(enName(g))}</small>` : ''}</h2>
           <div class="meta-row">
             <span class="pill">版本 <b>${esc(g.version)}</b></span>
             <span class="pill">${esc(g.engine)}</span>
