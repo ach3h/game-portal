@@ -10,7 +10,7 @@ import json, sys, time
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
-AR_VER, AR_N = "v2.0", 7   # 圈速狂飙 v2.0：版本 + 截图张数（3 张养成 + 4 张局内）
+AR_VER, AR_N = "v2.1", 7   # 圈速狂飙 v2.1：版本 + 截图张数（3 张养成 + 4 张局内）
 SAVE = "--shots" in sys.argv
 SAVE_TMP = "--tmp-shots" in sys.argv
 def _opt(flag, default):
