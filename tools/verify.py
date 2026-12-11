@@ -10,6 +10,7 @@ import json, sys, time
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
+AR_VER, AR_N = "v2.0", 7   # 圈速狂飙 v2.0：版本 + 截图张数（3 张养成 + 4 张局内）
 SAVE = "--shots" in sys.argv
 SAVE_TMP = "--tmp-shots" in sys.argv
 def _opt(flag, default):
@@ -148,7 +149,7 @@ with sync_playwright() as p:
         pg.wait_for_selector("#detail:not([hidden])")
         pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
         ar_srcs, ar_ok = [], []
-        for i in range(4):
+        for i in range(AR_N):
             pg.locator(".detail-strip button").nth(i).click(); time.sleep(0.35)
             pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
             ar_srcs.append(pg.get_attribute("#detailMainImg", "src"))
@@ -158,7 +159,7 @@ with sync_playwright() as p:
             "version": pg.evaluate("([...document.querySelectorAll('#detail .pill')].find(p => p.textContent.includes('版本')) || {}).textContent || ''"),
             "play_href": pg.get_attribute("#detail [data-play]", "href"),
             "strip_count": pg.locator(".detail-strip button").count(),
-            "srcs": ar_srcs, "imgs_ok": all(ar_ok), "unique_srcs": len(set(ar_srcs)) == 4,
+            "srcs": ar_srcs, "imgs_ok": all(ar_ok), "unique_srcs": len(set(ar_srcs)) == AR_N,
             "portrait_panel": pg.evaluate("document.querySelector('#detail .modal-panel').classList.contains('is-portrait')"),
             "links": pg.evaluate("[...document.querySelectorAll('#detail .detail-actions a')].map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href'))"),
             "has_touch_table": pg.locator("#detail .controls .ctl-table").count() == 2,
@@ -199,7 +200,7 @@ with sync_playwright() as p:
         r["warn_as_expected"] = r["pink_warn_on_card"] == (not r["secure"] and not is_pages) == r["detail"]["warn"]
         hero_flat = " ".join(r["hero"].split())
         r["hero_flat"] = hero_flat
-        r["hero_as_expected"] = "5 款可玩" in hero_flat and "20 张实机截图" in hero_flat
+        r["hero_as_expected"] = "5 款可玩" in hero_flat and "23 张实机截图" in hero_flat
         L = r["layout"]; ar_card = L["cards"][-1] if L["cards"] else {}
         if name == "desktop":   # 2 columns; 5th card full row
             layout_ok = (ar_card.get("id") == "autorace" and abs(ar_card["w"] - L["grid_w"]) <= 2
@@ -211,13 +212,13 @@ with sync_playwright() as p:
                           and not L["phones"] and CA.get("ok") and abs(CA.get("ratio", 0) - 16 / 9) < 0.01 and CA.get("fit") == "contain"
                           and not L["lap_rush_visible"] and not L["old_name_visible"])
         AD, AL = r["autorace_detail"], r["autorace_lightbox"]
-        r["autorace_ok"] = (r["autorace_version"] == "v1.3" and AD["title"] == "圈速狂飙" and "v1.3" in AD["version"]
+        r["autorace_ok"] = (r["autorace_version"] == AR_VER and AD["title"] == "圈速狂飙" and AR_VER in AD["version"]
                             and AD["detail_cover_ok"] and not AD["lap_rush_visible"]
-                            and AD["play_href"] == exp["autorace"] and AD["strip_count"] == 4 and AD["imgs_ok"] and AD["unique_srcs"]
+                            and AD["play_href"] == exp["autorace"] and AD["strip_count"] == AR_N and AD["imgs_ok"] and AD["unique_srcs"]
                             and AD["portrait_panel"] and AD["has_touch_table"] and AD["closed"]
                             and any("github.com/ach3h/auto-racing-roguelike" in x for x in AD["links"])
                             and not any("备用入口" in x for x in AD["links"])
-                            and AL["open_index"].startswith("4") and AL["after_next"].startswith("1") and AL["after_prev"].startswith("4")
+                            and AL["open_index"].startswith(str(AR_N)) and AL["after_next"].startswith("1") and AL["after_prev"].startswith(str(AR_N))
                             and AL["closed"] and AL["thumb_open"].startswith("2"))
         passed = (r["cards"] == 5 and r["ids"] == ["mecha", "pink-siren", "racing", "magic", "autorace"]
                   and r["layout_ok"] and r["autorace_ok"]
