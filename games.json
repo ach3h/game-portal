@@ -270,6 +270,50 @@
         {"src": "images/autorace/03-pit-minigame.webp", "thumb": "images/autorace/03-pit-minigame.thumb.webp", "caption": "v1.3 换胎小游戏 · 指针进绿区时点击，金区立刻出站"},
         {"src": "images/autorace/04-midrace-set.webp", "thumb": "images/autorace/04-midrace-set.thumb.webp", "caption": "第 13 圈升至 P6 · 赤焰 3 件套生效，6 槽部件全满"}
       ]
+    },
+    {
+      "id": "skydash",
+      "title": "天空冲刺",
+      "titleEn": "Sky Dash",
+      "logoText": "SKY DASH",
+      "version": "v0.1.0",
+      "engine": "HTML5 Canvas · ES Modules",
+      "accent": "#f0484a",
+      "accent2": "#79c8f5",
+      "path": "/sky-dash/",
+      "fallback": null,
+      "repo": "https://github.com/ach3h/sky-dash",
+      "requiresSecureContext": false,
+      "platforms": ["桌面", "手机横竖屏"],
+      "tags": ["Sprite-Stacking", "追尾视角", "无尽飞行", "穿墙缺口", "护盾 / 缩小", "在线排行榜", "浮动摇杆", "横竖屏"],
+      "summary": "追尾视角的像素堆叠风无尽飞行：驾驶红色战机穿过迎面而来的墙上的缺口，穿过一面得 1 分、撞墙就结束。每过 10 面墙升一档，越飞越快、缺口越来越小、位置跳得更远；靠护盾和缩小道具冲上在线排行榜。零构建 HTML5 Canvas，手机横竖屏触屏与电脑键盘都能玩。",
+      "highlights": [
+        "追尾镜头 + 像素 Sprite-Stacking 战机：左右移动机身滚转、上下移动机头俯仰，320×180 低分辨率硬像素整数倍放大",
+        "门墙式障碍：每面墙铺满通道、只留一个矩形缺口，穿过 = 1 分，撞墙即结束；没有连击和倍率，规则一目了然",
+        "分段升档：每 10 面墙升一档，提速、缺口缩小、偏移更远，Lv8 起速度封顶；生成器保证每个缺口都飞得到",
+        "两种道具：护盾抵挡一次撞墙（撞碎的墙也算 1 分，之后 1 秒无敌），缩小让战机缩到 60% 持续 6 秒",
+        "石墙 / 云墙 / 金属墙三套墙体随档位轮换，海面、堆叠小岛与云朵做背景",
+        "本地最高分与前 10 + 在线前 50 排行榜：结算输入昵称上传，断网时自动保存到本地、不影响再来一局"
+      ],
+      "controls": {
+        "desktop": [
+          ["WASD / 方向键", "上下左右移动（对角归一化）"],
+          ["Esc / P", "暂停"],
+          ["回车 / 空格", "开始 / 再来一局"]
+        ],
+        "touch": [
+          ["按住左半屏", "在按下处出现浮动摇杆，拖动控制上下左右"],
+          ["右上角按钮", "暂停"],
+          ["横竖屏", "均可（横屏视野更宽）"]
+        ]
+      },
+      "cover": "images/skydash/01-desktop-cloud-wall.webp",
+      "screenshots": [
+        {"src": "images/skydash/01-desktop-cloud-wall.webp", "thumb": "images/skydash/01-desktop-cloud-wall.thumb.webp", "caption": "桌面 16:9 · Lv.2 云墙，穿过红框缺口"},
+        {"src": "images/skydash/02-mobile-landscape-stone.webp", "thumb": "images/skydash/02-mobile-landscape-stone.thumb.webp", "caption": "手机横屏 · Lv.4 石墙，缺口里漂浮着道具"},
+        {"src": "images/skydash/03-lv6-metal-wall.webp", "thumb": "images/skydash/03-lv6-metal-wall.thumb.webp", "caption": "Lv.6 金属墙 · 越飞越快，速度线加密"},
+        {"src": "images/skydash/04-results-leaderboard.webp", "thumb": "images/skydash/04-results-leaderboard.thumb.webp", "caption": "结算页 · 新纪录、到达档位与昵称上传在线榜"}
+      ]
     }
   ]
 }

@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .section-head h2{margin:0;font:800 15px/1 var(--mono);letter-spacing:.2em;color:var(--muted)}
 .count{color:var(--yellow)}
 .host-chip{font:600 12px/1 var(--mono);color:var(--dim)}
-/* 卡片在 1240px 容器内固定 2 列；奇数款时最后一张 .card--span 横跨整行（见下方），避免孤卡留白 */
+/* 卡片在 1240px 容器内固定 2 列；奇数款时最后一张 .card--span 横跨整行（见下方），偶数款（如 6 款）两两成对 */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .loading,.error-box{grid-column:1/-1;padding:40px;text-align:center;font:700 14px var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius)}
 .blink{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
@@ -60,8 +60,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card:hover .card-cover img{transform:scale(1.04)}
 .card-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(7,8,13,.85)),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);pointer-events:none}
 .cover-badges{position:absolute;left:12px;right:12px;bottom:10px;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
-.logo-text{font:800 20px/1 var(--mono);letter-spacing:.08em;color:#fff;text-shadow:0 0 14px var(--accent),2px 2px 0 rgba(0,0,0,.6)}
-.ver{flex:none;font:700 11px/1 var(--mono);padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.65);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);color:var(--accent)}
+.logo-text{font:800 20px/1 var(--mono);letter-spacing:.08em;color:#fff;text-shadow:0 0 14px var(--accent2,var(--accent)),2px 2px 0 rgba(0,0,0,.6)}
+.ver{flex:none;font:700 11px/1 var(--mono);padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.65);border:1px solid color-mix(in srgb,var(--accent2,var(--accent)) 60%,transparent);color:var(--accent2,var(--accent))}
 .shots-count{position:absolute;top:10px;right:10px;z-index:1;font:700 11px/1 var(--mono);padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff}
 
 /* ---- portrait (竖屏) games: blurred backdrop + a row of uncropped phone screens ---- */
@@ -81,6 +81,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cover--landscape .card-cover::after{background:linear-gradient(180deg,transparent 78%,rgba(7,8,13,.75))}
 .cover--landscape:hover .card-cover .cover-art{transform:scale(1.02)}
 .detail-cover{display:block;width:min(100%,420px);height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin:0 0 14px;image-rendering:auto}
+/* portrait thumbs: as many per row as fit (≥68px) so a 7-shot portrait card stays one row on a half-width desktop card */
+.card--portrait .thumbs{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
 .card--portrait .thumbs button{aspect-ratio:3/4}
 .card--portrait .thumbs img{object-position:50% 22%}
 

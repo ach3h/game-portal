@@ -2,7 +2,7 @@
 
 纯静态（HTML / CSS / 原生 JS）、数据驱动的游戏试玩大厅，桌面与手机浏览器自适应。
 
-- 线上（主站 / 自建）：https://achlab.top/ （亦支持 https://www.achlab.top/）— 游戏走同域 `/mecha/`、`/gta/`、`/racing/`、`/magic/`、`/autorace/`
+- 线上（主站 / 自建）：https://achlab.top/ （亦支持 https://www.achlab.top/）— 游戏走同域 `/mecha/`、`/gta/`、`/racing/`、`/magic/`、`/autorace/`、`/sky-dash/`
 - 线上（GitHub Pages）：https://ach3h.github.io/game-portal/ — 游戏默认走各自的 `https://ach3h.github.io/<repo>/`（没有 Pages 的游戏如圈速狂飙直接走主站），详情里提供主站 `https://achlab.top/...` 入口
 
 ## 目录
@@ -16,6 +16,7 @@ images/<id>/      实机截图（WebP，大图 ≤1600px + .thumb.webp 缩略图
 previews/         线上验证截图（tools/verify.py 生成）
 tools/verify.py   Playwright + 系统 Chrome 无头验证（桌面 1440×900 / 手机 390×844）；`--tmp-shots --shot-dir DIR --shot-tag TAG` 存预览图
 tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
+tools/snap_games.sh      部署前后核对服务器上 6 个游戏目录没被改动
 ```
 
 ## 新增一款游戏
@@ -27,7 +28,8 @@ tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
    - 英文名未定时加 `titleEnTentative: true`（如圈速狂飙的占位名 Lap Rush）：页面上不显示英文名，只留在数据里。
    - 竖屏游戏配横版 Logo / 主视觉封面时加 `coverOrientation: "landscape"`（可选 `coverThumb`）：卡片封面按 16:9 完整显示
      （整行卡用同图模糊垫底，不裁切），详情里在标题上方显示封面；截图、缩略图、灯箱仍按竖屏处理。
-3. 布局自动适配：卡片 2 列；总数为奇数时最后一张卡横跨整行（左封面 + 右信息）。
+3. 布局自动适配：卡片 2 列；总数为奇数时最后一张卡横跨整行（左封面 + 右信息），偶数时两两成对。
+   可选 `accent2` 第二主题色（版本角标 / Logo 光晕），如天空冲刺的红色战机 + 天蓝。
    竖屏游戏的封面为「模糊背景 + 一排不裁切的手机截图」（普通卡 3 张、整行卡 4 张），缩略图 / 详情 / 灯箱也按竖屏比例显示。
 4. 部署：只同步 `index.html css js images games.json` 到服务器 `/var/www/games/`。
 
@@ -44,5 +46,10 @@ tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
 ```bash
 tar czf - index.html games.json .nojekyll css js images | ssh -i ~/.ssh/aliyun_deploy_ed25519 admin@43.108.10.135 "tar xzf - -C /var/www/games --no-same-owner"
 ```
-（服务器未装 rsync）tar 只覆盖这几个路径，不删除任何文件，不触碰 `/var/www/games/{mecha,gta,racing,magic,autorace}/`。
+（服务器未装 rsync）tar 只覆盖这几个路径，不删除任何文件，不触碰 `/var/www/games/{mecha,gta,racing,magic,autorace,sky-dash}/`（以及 Sky Dash 的 `/api/skydash/` 接口）。
+部署前后各跑一次 `tools/snap_games.sh` 给这 6 个游戏目录做快照（文件数 / 字节数 / 清单 md5），两次输出必须完全一致：
+
+```bash
+ssh -i ~/.ssh/aliyun_deploy_ed25519 admin@43.108.10.135 'bash -s' < tools/snap_games.sh
+```
 SSH 主机仍用运维 IP `admin@43.108.10.135`；对外网页链接一律使用 `https://achlab.top/`。

@@ -85,7 +85,9 @@
     const thumbs = g.screenshots.map((s, i) =>
       `<button type="button" data-lightbox="${esc(g.id)}" data-index="${i}" aria-label="放大查看：${esc(s.caption)}">
         <img src="${esc(s.thumb || s.src)}" alt="${esc(s.caption)}" loading="lazy" decoding="async" width="160" height="100"></button>`).join('');
-    return `<article class="${cls}" style="--accent:${esc(g.accent)}" data-game="${esc(g.id)}">
+    // optional secondary colour (e.g. Sky Dash: red jet + sky blue) for the cover badge / logo glow
+    const accents = `--accent:${esc(g.accent)}${g.accent2 ? `;--accent2:${esc(g.accent2)}` : ''}`;
+    return `<article class="${cls}" style="${accents}" data-game="${esc(g.id)}">
       <button type="button" class="card-cover" data-detail="${esc(g.id)}" aria-label="查看《${esc(g.title)}》详情">
         ${coverHTML(g)}
         <span class="shots-count">📷 ${g.screenshots.length}</span>

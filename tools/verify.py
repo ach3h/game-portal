@@ -1,16 +1,19 @@
 """Headless verification of the portal (desktop 1440x900 + mobile 390x844).
-Usage: python tools/verify.py [url] [--shots] [--tmp-shots] [--shot-dir DIR] [--shot-tag TAG]
+Usage: python tools/verify.py [url] [--shots] [--tmp-shots] [--shot-dir DIR] [--shot-tag TAG] [--shot-prefix P]
   uses system /usr/bin/google-chrome
 Default url: https://achlab.top/
 --shots      write previews/portal-{desktop,mobile}*.png
---tmp-shots  write <shot-dir>/portal-autorace-<tag>-{desktop,mobile}[-detail|-lightbox].png
-             (default shot-dir /tmp, tag "local")
+--tmp-shots  write <shot-dir>/<prefix>-<tag>-{desktop,mobile}[-detail|-lightbox|-skydash-detail|-skydash-lightbox].png
+             (default shot-dir /tmp, prefix "portal-autorace", tag "local")
 """
 import json, sys, time
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 AR_VER, AR_N = "v2.1", 7   # 圈速狂飙 v2.1：版本 + 截图张数（3 张养成 + 4 张局内）
+SD_VER, SD_N = "v0.1.0", 4  # 天空冲刺 Sky Dash v0.1.0：版本 + 截图张数
+IDS = ["mecha", "pink-siren", "racing", "magic", "autorace", "skydash"]
+TOTAL_SHOTS = 4 + 4 + 4 + 4 + AR_N + SD_N
 SAVE = "--shots" in sys.argv
 SAVE_TMP = "--tmp-shots" in sys.argv
 def _opt(flag, default):
@@ -19,7 +22,8 @@ def _opt(flag, default):
     return default
 SHOT_DIR = _opt("--shot-dir", "/tmp").rstrip("/")
 SHOT_TAG = _opt("--shot-tag", "local")
-SHOT = lambda name, suffix="": f"{SHOT_DIR}/portal-autorace-{SHOT_TAG}-{name}{suffix}.png"
+SHOT_PREFIX = _opt("--shot-prefix", "portal-autorace")
+SHOT = lambda name, suffix="": f"{SHOT_DIR}/{SHOT_PREFIX}-{SHOT_TAG}-{name}{suffix}.png"
 args = [a for a in sys.argv[1:] if a not in ("--shots", "--tmp-shots")]
 URL = args[0] if args else "https://achlab.top/"
 host = urlparse(URL).hostname or ""
@@ -186,6 +190,48 @@ with sync_playwright() as p:
         pg.wait_for_selector("#lightbox:not([hidden])")
         r["autorace_lightbox"]["thumb_open"] = pg.inner_text("#lbIndex")
         pg.keyboard.press("Escape"); time.sleep(0.2)
+        # skydash (landscape, 6th card): detail strip cycling + lightbox + links
+        pg.locator('.card[data-game="skydash"] .card-actions [data-detail]').click()
+        pg.wait_for_selector("#detail:not([hidden])")
+        pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+        sd_srcs, sd_ok = [], []
+        for i in range(SD_N):
+            pg.locator(".detail-strip button").nth(i).click(); time.sleep(0.35)
+            pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+            sd_srcs.append(pg.get_attribute("#detailMainImg", "src"))
+            sd_ok.append(pg.evaluate("() => { const i = document.getElementById('detailMainImg'); return i.complete && i.naturalWidth > 0; }"))
+        r["skydash_detail"] = {
+            "title": pg.inner_text("#detailTitle").split("\n")[0],
+            "version": pg.evaluate("([...document.querySelectorAll('#detail .pill')].find(p => p.textContent.includes('版本')) || {}).textContent || ''"),
+            "play_href": pg.get_attribute("#detail [data-play]", "href"),
+            "strip_count": pg.locator(".detail-strip button").count(),
+            "srcs": sd_srcs, "imgs_ok": all(sd_ok), "unique_srcs": len(set(sd_srcs)) == SD_N,
+            "portrait_panel": pg.evaluate("document.querySelector('#detail .modal-panel').classList.contains('is-portrait')"),
+            "links": pg.evaluate("[...document.querySelectorAll('#detail .detail-actions a')].map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href'))"),
+            "has_touch_table": pg.locator("#detail .controls .ctl-table").count() == 2,
+        }
+        if SAVE_TMP: pg.screenshot(path=SHOT(name, "-skydash-detail"))
+        pg.locator(".detail-main").click()
+        pg.wait_for_selector("#lightbox:not([hidden])")
+        pg.wait_for_function("document.getElementById('lbImg').complete && document.getElementById('lbImg').naturalWidth > 0")
+        s_idx1 = pg.inner_text("#lbIndex")
+        pg.locator("[data-lb-next]").click(); time.sleep(0.3)
+        pg.wait_for_function("document.getElementById('lbImg').complete && document.getElementById('lbImg').naturalWidth > 0")
+        s_idx2 = pg.inner_text("#lbIndex")
+        pg.locator("[data-lb-prev]").click(); time.sleep(0.3)
+        s_idx3 = pg.inner_text("#lbIndex")
+        if SAVE_TMP: pg.screenshot(path=SHOT(name, "-skydash-lightbox"))
+        pg.keyboard.press("Escape"); time.sleep(0.2)
+        r["skydash_lightbox"] = {"open_index": s_idx1, "after_next": s_idx2, "after_prev": s_idx3, "closed": pg.locator("#lightbox").is_hidden()}
+        pg.locator("#detail .modal-close").click(); time.sleep(0.2)
+        r["skydash_detail"]["closed"] = pg.locator("#detail").is_hidden()
+        pg.locator('.card[data-game="skydash"] .thumbs button').nth(1).click()
+        pg.wait_for_selector("#lightbox:not([hidden])")
+        r["skydash_lightbox"]["thumb_open"] = pg.inner_text("#lbIndex")
+        pg.keyboard.press("Escape"); time.sleep(0.2)
+        r["skydash_card"] = pg.evaluate("""() => { const c = document.querySelector('.card[data-game="skydash"]'); const img = c.querySelector('.card-cover img');
+          return {cls: c.className, accent2: getComputedStyle(c).getPropertyValue('--accent2').trim(), ver: c.querySelector('.ver').textContent,
+                  cover_ok: img.complete && img.naturalWidth > 0, cover_src: img.getAttribute('src'), thumbs: c.querySelectorAll('.thumbs img').length}; }""")
         imgs2 = check_imgs(pg)
         r["imgs_broken_after"] = [i["src"] for i in imgs2 if not i["ok"]]
         r["console_errors"], r["page_errors"], r["http_errors"] = cons, perr, bad
@@ -193,18 +239,23 @@ with sync_playwright() as p:
         exp = {}
         if is_pages:
             # autorace has no GitHub Pages build → Pages portal links to the main site
-            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/", "autorace": "https://achlab.top/autorace/"}
+            # autorace / skydash have no GitHub Pages build → Pages portal links to the main site
+            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/", "autorace": "https://achlab.top/autorace/", "skydash": "https://achlab.top/sky-dash/"}
         else:
-            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/", "autorace": "/autorace/"}
+            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/", "autorace": "/autorace/", "skydash": "/sky-dash/"}
         r["hrefs_as_expected"] = r["play_hrefs"] == exp
         r["warn_as_expected"] = r["pink_warn_on_card"] == (not r["secure"] and not is_pages) == r["detail"]["warn"]
         hero_flat = " ".join(r["hero"].split())
         r["hero_flat"] = hero_flat
-        r["hero_as_expected"] = "5 款可玩" in hero_flat and "23 张实机截图" in hero_flat
-        L = r["layout"]; ar_card = L["cards"][-1] if L["cards"] else {}
-        if name == "desktop":   # 2 columns; 5th card full row
-            layout_ok = (ar_card.get("id") == "autorace" and abs(ar_card["w"] - L["grid_w"]) <= 2
-                         and all(c["w"] < L["grid_w"] * 0.6 for c in L["cards"][:4]))
+        r["hero_as_expected"] = f"{len(IDS)} 款可玩" in hero_flat and f"{TOTAL_SHOTS} 张实机截图" in hero_flat
+        L = r["layout"]; ar_card = next((c for c in L["cards"] if c["id"] == "autorace"), {})
+        if name == "desktop":   # 2 columns: odd count → last card spans the row; even count (6) → all half width, in pairs
+            n = len(L["cards"]); half = [c for c in L["cards"] if c["w"] < L["grid_w"] * 0.6]
+            if n % 2:
+                layout_ok = abs(L["cards"][-1]["w"] - L["grid_w"]) <= 2 and len(half) == n - 1
+            else:
+                layout_ok = (len(half) == n and not any("card--span" in c["cls"] for c in L["cards"])
+                             and [c["x"] for c in L["cards"]] == [0, L["cards"][1]["x"]] * (n // 2) and L["cards"][1]["x"] > 0)
         else:                   # single column, every card full width
             layout_ok = all(abs(c["w"] - L["grid_w"]) <= 2 for c in L["cards"])
         CA = L["cover_art"] or {}
@@ -220,8 +271,17 @@ with sync_playwright() as p:
                             and not any("备用入口" in x for x in AD["links"])
                             and AL["open_index"].startswith(str(AR_N)) and AL["after_next"].startswith("1") and AL["after_prev"].startswith(str(AR_N))
                             and AL["closed"] and AL["thumb_open"].startswith("2"))
-        passed = (r["cards"] == 5 and r["ids"] == ["mecha", "pink-siren", "racing", "magic", "autorace"]
-                  and r["layout_ok"] and r["autorace_ok"]
+        SD, SL, SC = r["skydash_detail"], r["skydash_lightbox"], r["skydash_card"]
+        r["skydash_ok"] = (SC["ver"] == SD_VER and SD["title"] == "天空冲刺" and SD_VER in SD["version"]
+                           and SD["play_href"] == exp["skydash"] and SD["strip_count"] == SD_N and SD["imgs_ok"] and SD["unique_srcs"]
+                           and not SD["portrait_panel"] and SD["has_touch_table"] and SD["closed"]
+                           and any("github.com/ach3h/sky-dash" in x for x in SD["links"]) and not any("备用入口" in x for x in SD["links"])
+                           and SL["open_index"].startswith(f"{SD_N} / ") and SL["after_next"].startswith("1 / ") and SL["after_prev"].startswith(f"{SD_N} / ")
+                           and SL["closed"] and SL["thumb_open"].startswith("2 / ")
+                           and "card--portrait" not in SC["cls"] and "card--span" not in SC["cls"] and SC["cover_ok"]
+                           and SC["accent2"] == "#79c8f5" and SC["thumbs"] == SD_N)
+        passed = (r["cards"] == len(IDS) and r["ids"] == IDS
+                  and r["layout_ok"] and r["autorace_ok"] and r["skydash_ok"]
                   and r["magic_version"] == "v0.2.0"
                   and r["magic_detail"]["title"] == "元素画线肉鸽"
                   and "v0.2.0" in r["magic_detail"]["version"]
