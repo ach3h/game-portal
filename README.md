@@ -2,7 +2,7 @@
 
 纯静态（HTML / CSS / 原生 JS）、数据驱动的游戏试玩大厅，桌面与手机浏览器自适应。
 
-- 线上（主站 / 自建）：https://achlab.top/ （亦支持 https://www.achlab.top/）— 游戏走同域 `/mecha/`、`/gta/`、`/racing/`、`/magic/`、`/autorace/`、`/sky-dash/`
+- 线上（主站 / 自建）：https://achlab.top/ （亦支持 https://www.achlab.top/）— 游戏走同域 `/mecha/`、`/gta/`、`/racing/`、`/magic/`、`/autorace/`、`/sky-dash/`、`/monsters/`（废土锈蚀机械怪物角色预览，仓库 ach3h/monster-viewer，单独部署）
 - 线上（GitHub Pages）：https://ach3h.github.io/game-portal/ — 游戏默认走各自的 `https://ach3h.github.io/<repo>/`（没有 Pages 的游戏如圈速狂飙直接走主站），详情里提供主站 `https://achlab.top/...` 入口
 
 ## 目录
@@ -16,7 +16,7 @@ images/<id>/      实机截图（WebP，大图 ≤1600px + .thumb.webp 缩略图
 previews/         线上验证截图（tools/verify.py 生成）
 tools/verify.py   Playwright + 系统 Chrome 无头验证（桌面 1440×900 / 手机 390×844）；`--tmp-shots --shot-dir DIR --shot-tag TAG` 存预览图
 tools/capture_racing.py  从线上 /racing/ 截取赛车实机画面
-tools/snap_games.sh      部署前后核对服务器上 6 个游戏目录没被改动
+tools/snap_games.sh      部署前后核对服务器上 7 个受保护目录（6 个游戏 + /monsters/）没被改动
 ```
 
 ## 新增一款游戏
@@ -46,8 +46,8 @@ tools/snap_games.sh      部署前后核对服务器上 6 个游戏目录没被�
 ```bash
 tar czf - index.html games.json .nojekyll css js images | ssh -i ~/.ssh/aliyun_deploy_ed25519 admin@43.108.10.135 "tar xzf - -C /var/www/games --no-same-owner"
 ```
-（服务器未装 rsync）tar 只覆盖这几个路径，不删除任何文件，不触碰 `/var/www/games/{mecha,gta,racing,magic,autorace,sky-dash}/`（以及 Sky Dash 的 `/api/skydash/` 接口）。
-部署前后各跑一次 `tools/snap_games.sh` 给这 6 个游戏目录做快照（文件数 / 字节数 / 清单 md5），两次输出必须完全一致：
+（服务器未装 rsync）tar 只覆盖这几个路径，不删除任何文件，不触碰 `/var/www/games/{mecha,gta,racing,magic,autorace,sky-dash,monsters}/`（以及 Sky Dash 的 `/api/skydash/` 接口）。
+部署前后各跑一次 `tools/snap_games.sh` 给这 7 个目录（6 个游戏 + 角色预览 /monsters/，后者由 ach3h/monster-viewer 单独部署）做快照（文件数 / 字节数 / 清单 md5），两次输出必须完全一致：
 
 ```bash
 ssh -i ~/.ssh/aliyun_deploy_ed25519 admin@43.108.10.135 'bash -s' < tools/snap_games.sh

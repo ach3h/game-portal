@@ -12,8 +12,9 @@ from playwright.sync_api import sync_playwright
 
 AR_VER, AR_N = "v2.1", 7   # 圈速狂飙 v2.1：版本 + 截图张数（3 张养成 + 4 张局内）
 SD_VER, SD_N = "v0.1.0", 4  # 天空冲刺 Sky Dash v0.1.0：版本 + 截图张数
-IDS = ["mecha", "pink-siren", "racing", "magic", "autorace", "skydash"]
-TOTAL_SHOTS = 4 + 4 + 4 + 4 + AR_N + SD_N
+MV_VER, MV_N = "Batch 01–11 · 110只", 4  # 废土锈蚀机械怪物 · 角色预览：版本 + 截图张数
+IDS = ["mecha", "pink-siren", "racing", "magic", "autorace", "skydash", "monsters"]
+TOTAL_SHOTS = 4 + 4 + 4 + 4 + AR_N + SD_N + MV_N
 SAVE = "--shots" in sys.argv
 SAVE_TMP = "--tmp-shots" in sys.argv
 def _opt(flag, default):
@@ -232,6 +233,30 @@ with sync_playwright() as p:
         r["skydash_card"] = pg.evaluate("""() => { const c = document.querySelector('.card[data-game="skydash"]'); const img = c.querySelector('.card-cover img');
           return {cls: c.className, accent2: getComputedStyle(c).getPropertyValue('--accent2').trim(), ver: c.querySelector('.ver').textContent,
                   cover_ok: img.complete && img.naturalWidth > 0, cover_src: img.getAttribute('src'), thumbs: c.querySelectorAll('.thumbs img').length}; }""")
+        # monsters (7th card, odd -> spans the full row on desktop): detail strip + links + card
+        pg.locator('.card[data-game="monsters"] .card-actions [data-detail]').click()
+        pg.wait_for_selector("#detail:not([hidden])")
+        pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+        mv_srcs, mv_ok = [], []
+        for i in range(MV_N):
+            pg.locator(".detail-strip button").nth(i).click(); time.sleep(0.35)
+            pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+            mv_srcs.append(pg.get_attribute("#detailMainImg", "src"))
+            mv_ok.append(pg.evaluate("() => { const i = document.getElementById('detailMainImg'); return i.complete && i.naturalWidth > 0; }"))
+        r["monsters_detail"] = {
+            "title": pg.inner_text("#detailTitle").split("\n")[0],
+            "version": pg.evaluate("([...document.querySelectorAll('#detail .pill')].find(p => p.textContent.includes('版本')) || {}).textContent || ''"),
+            "play_href": pg.get_attribute("#detail [data-play]", "href"),
+            "strip_count": pg.locator(".detail-strip button").count(),
+            "srcs": mv_srcs, "imgs_ok": all(mv_ok), "unique_srcs": len(set(mv_srcs)) == MV_N,
+            "links": pg.evaluate("[...document.querySelectorAll('#detail .detail-actions a')].map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href'))"),
+        }
+        if SAVE_TMP: pg.screenshot(path=SHOT(name, "-monsters-detail"))
+        pg.locator("#detail .modal-close").click(); time.sleep(0.2)
+        r["monsters_detail"]["closed"] = pg.locator("#detail").is_hidden()
+        r["monsters_card"] = pg.evaluate("""() => { const c = document.querySelector('.card[data-game="monsters"]'); const img = c.querySelector('.card-cover img');
+          return {cls: c.className, ver: c.querySelector('.ver').textContent, cover_ok: !!img && img.complete && img.naturalWidth > 0,
+                  thumbs: c.querySelectorAll('.thumbs img').length, last: c === [...document.querySelectorAll('.card')].pop()}; }""")
         imgs2 = check_imgs(pg)
         r["imgs_broken_after"] = [i["src"] for i in imgs2 if not i["ok"]]
         r["console_errors"], r["page_errors"], r["http_errors"] = cons, perr, bad
@@ -240,9 +265,9 @@ with sync_playwright() as p:
         if is_pages:
             # autorace has no GitHub Pages build → Pages portal links to the main site
             # autorace / skydash have no GitHub Pages build → Pages portal links to the main site
-            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/", "autorace": "https://achlab.top/autorace/", "skydash": "https://achlab.top/sky-dash/"}
+            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/", "autorace": "https://achlab.top/autorace/", "skydash": "https://achlab.top/sky-dash/", "monsters": "https://achlab.top/monsters/"}
         else:
-            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/", "autorace": "/autorace/", "skydash": "/sky-dash/"}
+            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/", "autorace": "/autorace/", "skydash": "/sky-dash/", "monsters": "/monsters/"}
         r["hrefs_as_expected"] = r["play_hrefs"] == exp
         r["warn_as_expected"] = r["pink_warn_on_card"] == (not r["secure"] and not is_pages) == r["detail"]["warn"]
         hero_flat = " ".join(r["hero"].split())
@@ -280,8 +305,15 @@ with sync_playwright() as p:
                            and SL["closed"] and SL["thumb_open"].startswith("2 / ")
                            and "card--portrait" not in SC["cls"] and "card--span" not in SC["cls"] and SC["cover_ok"]
                            and SC["accent2"] == "#79c8f5" and SC["thumbs"] == SD_N)
+        MD, MC = r["monsters_detail"], r["monsters_card"]
+        r["monsters_ok"] = (MC["ver"] == MV_VER and MV_VER in MD["version"] and MD["title"].startswith("废土锈蚀机械怪物")
+                            and MD["play_href"] == exp["monsters"] and r["play_hrefs"].get("monsters") == exp["monsters"]
+                            and MD["strip_count"] == MV_N and MD["imgs_ok"] and MD["unique_srcs"] and MD["closed"]
+                            and any("github.com/ach3h/monster-viewer" in x for x in MD["links"])
+                            and MC["cover_ok"] and MC["thumbs"] == MV_N and MC["last"]
+                            and (("card--span" in MC["cls"]) == (len(IDS) % 2 == 1)))
         passed = (r["cards"] == len(IDS) and r["ids"] == IDS
-                  and r["layout_ok"] and r["autorace_ok"] and r["skydash_ok"]
+                  and r["layout_ok"] and r["autorace_ok"] and r["skydash_ok"] and r["monsters_ok"]
                   and r["magic_version"] == "v0.2.0"
                   and r["magic_detail"]["title"] == "元素画线肉鸽"
                   and "v0.2.0" in r["magic_detail"]["version"]

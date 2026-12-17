@@ -314,6 +314,51 @@
         {"src": "images/skydash/03-lv6-metal-wall.webp", "thumb": "images/skydash/03-lv6-metal-wall.thumb.webp", "caption": "Lv.6 金属墙 · 越飞越快，速度线加密"},
         {"src": "images/skydash/04-results-leaderboard.webp", "thumb": "images/skydash/04-results-leaderboard.thumb.webp", "caption": "结算页 · 新纪录、到达档位与昵称上传在线榜"}
       ]
+    },
+    {
+      "id": "monsters",
+      "title": "废土锈蚀机械怪物 · 角色预览",
+      "titleEn": "Wasteland Rust Monsters",
+      "logoText": "RUST MONSTERS",
+      "version": "Batch 01–11 · 110只",
+      "engine": "HTML5 Canvas · 单文件离线观察器",
+      "accent": "#d8742a",
+      "accent2": "#ffd21a",
+      "path": "/monsters/",
+      "fallback": null,
+      "repo": "https://github.com/ach3h/monster-viewer",
+      "requiresSecureContext": false,
+      "platforms": ["桌面", "手机"],
+      "tags": ["Sprite-Stacking", "体素怪物图鉴", "360° 旋转", "4 视角", "层间展开", "动作演示", "切片下载", "11 批 · 110 只"],
+      "summary": "原创「废土锈蚀机械怪物」的 Sprite-Stacking 体素角色图鉴，目前收录第 01–11 批共 110 只（c000–c109）。每批都是零外链的单文件离线观察器：360° 拖拽旋转、4 种视角、层间展开、待机 / 巡游 / 攻击 / 击退 / 死亡等动作演示，还能下载切片条 PNG。总览页按批次排列，顶部切换条一键换批，也可以新标签单独打开。",
+      "highlights": ["11 批 · 110 只原创怪物，编号 c000–c109，按批次卡片浏览，数据来自各批 manifest.json", "内嵌预览：顶部紧凑批次切换条 + 全屏交互观察器，#batch=NN 链接可直接分享到某一批", "观察器能力：360° 旋转、经典斜俯视 / 高空俯视 / 低角平视 / 透视 4 种视角、层间展开、动作切换与速度调节", "全员同框：同一批怪物站上废土钢板平台一起展示，体型 S / M / L / XL 一目了然", "每只怪物的切片条可直接下载 PNG，方便放进 Sprite-Stacking 游戏里用", "暗色工业风界面，桌面两列 / 手机单列；后续新批次运行一次同步脚本就能补进来"],
+      "controls": {
+        "desktop": [["鼠标拖拽", "旋转 / 上下拖动调仰角"], ["滚轮", "缩放"], ["1–9 / 0", "切换怪物 / 全员同框"], ["Z / C", "切换动作"], ["R", "重播动作"]],
+        "touch": [["单指拖动", "旋转 / 调仰角"], ["点按列表", "切换怪物、动作、视角"], ["顶部切换条", "左右滑动选择批次"]]
+      },
+      "cover": "images/monsters/03-lineup-batch02.webp",
+      "screenshots": [
+        {
+          "src": "images/monsters/03-lineup-batch02.webp",
+          "thumb": "images/monsters/03-lineup-batch02.thumb.webp",
+          "caption": "第 02 批 · 11 只全员同框（废土钢板平台）"
+        },
+        {
+          "src": "images/monsters/02-viewer-batch11.webp",
+          "thumb": "images/monsters/02-viewer-batch11.thumb.webp",
+          "caption": "内嵌预览 · 顶部批次切换条 + 第 11 批交互观察器"
+        },
+        {
+          "src": "images/monsters/01-hub-overview.webp",
+          "thumb": "images/monsters/01-hub-overview.thumb.webp",
+          "caption": "总览页 · 11 批 · 110 只，批次卡片入口"
+        },
+        {
+          "src": "images/monsters/04-contact-sheet-batch01.webp",
+          "thumb": "images/monsters/04-contact-sheet-batch01.thumb.webp",
+          "caption": "第 01 批总览图 · 原图与正面 / 3/4 / 侧面 / 背面 / 俯视对照"
+        }
+      ]
     }
   ]
 }
