@@ -12,7 +12,8 @@ from playwright.sync_api import sync_playwright
 
 AR_VER, AR_N = "v2.1", 7   # 圈速狂飙 v2.1：版本 + 截图张数（3 张养成 + 4 张局内）
 SD_VER, SD_N = "v0.1.0", 4  # 天空冲刺 Sky Dash v0.1.0：版本 + 截图张数
-MV_VER, MV_N = "Batch 01–11 · 110只", 4  # 废土锈蚀机械怪物 · 角色预览：版本 + 截图张数
+MV_VER, MV_N = "Batch 01–14 · 139只", 4  # 废土锈蚀机械怪物 · 角色预览：版本 + 截图张数
+MV_RANGE, MV_COUNT = "c000–c138", "139 只"  # 卡片简介里的编号范围与只数
 IDS = ["mecha", "pink-siren", "racing", "magic", "autorace", "skydash", "monsters"]
 TOTAL_SHOTS = 4 + 4 + 4 + 4 + AR_N + SD_N + MV_N
 SAVE = "--shots" in sys.argv
@@ -256,7 +257,7 @@ with sync_playwright() as p:
         r["monsters_detail"]["closed"] = pg.locator("#detail").is_hidden()
         r["monsters_card"] = pg.evaluate("""() => { const c = document.querySelector('.card[data-game="monsters"]'); const img = c.querySelector('.card-cover img');
           return {cls: c.className, ver: c.querySelector('.ver').textContent, cover_ok: !!img && img.complete && img.naturalWidth > 0,
-                  thumbs: c.querySelectorAll('.thumbs img').length, last: c === [...document.querySelectorAll('.card')].pop()}; }""")
+                  thumbs: c.querySelectorAll('.thumbs img').length, last: c === [...document.querySelectorAll('.card')].pop(), txt: c.textContent}; }""")
         imgs2 = check_imgs(pg)
         r["imgs_broken_after"] = [i["src"] for i in imgs2 if not i["ok"]]
         r["console_errors"], r["page_errors"], r["http_errors"] = cons, perr, bad
@@ -310,7 +311,7 @@ with sync_playwright() as p:
                             and MD["play_href"] == exp["monsters"] and r["play_hrefs"].get("monsters") == exp["monsters"]
                             and MD["strip_count"] == MV_N and MD["imgs_ok"] and MD["unique_srcs"] and MD["closed"]
                             and any("github.com/ach3h/monster-viewer" in x for x in MD["links"])
-                            and MC["cover_ok"] and MC["thumbs"] == MV_N and MC["last"]
+                            and MC["cover_ok"] and MC["thumbs"] == MV_N and MC["last"] and MV_RANGE in MC["txt"] and MV_COUNT in MC["txt"]
                             and (("card--span" in MC["cls"]) == (len(IDS) % 2 == 1)))
         passed = (r["cards"] == len(IDS) and r["ids"] == IDS
                   and r["layout_ok"] and r["autorace_ok"] and r["skydash_ok"] and r["monsters_ok"]
