@@ -2,7 +2,7 @@
 
 纯静态（HTML / CSS / 原生 JS）、数据驱动的游戏试玩大厅，桌面与手机浏览器自适应。
 
-- 线上（主站 / 自建）：https://achlab.top/ （亦支持 https://www.achlab.top/）— 游戏走同域 `/mecha/`、`/gta/`、`/racing/`、`/magic/`、`/autorace/`、`/sky-dash/`、`/monsters/`（废土锈蚀机械怪物角色预览，14 批 · 139 只 c000–c138，仓库 ach3h/monster-viewer，单独部署）
+- 线上（主站 / 自建）：https://achlab.top/ （亦支持 https://www.achlab.top/）— 游戏走同域 `/mecha/`、`/gta/`、`/racing/`、`/magic/`、`/autorace/`、`/sky-dash/`、`/monsters/`（废土锈蚀机械怪物角色预览，14 批 · 139 只 c000–c138，仓库 ach3h/monster-viewer，单独部署）、`/monsters/battle/`（废土怪物 · 宏大战场演示，同属 ach3h/monster-viewer）
 - 线上（GitHub Pages）：https://ach3h.github.io/game-portal/ — 游戏默认走各自的 `https://ach3h.github.io/<repo>/`（没有 Pages 的游戏如圈速狂飙直接走主站），详情里提供主站 `https://achlab.top/...` 入口
 
 ## 目录

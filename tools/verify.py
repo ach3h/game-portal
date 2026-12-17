@@ -14,8 +14,9 @@ AR_VER, AR_N = "v2.1", 7   # 圈速狂飙 v2.1：版本 + 截图张数（3 张�
 SD_VER, SD_N = "v0.1.0", 4  # 天空冲刺 Sky Dash v0.1.0：版本 + 截图张数
 MV_VER, MV_N = "Batch 01–14 · 139只", 4  # 废土锈蚀机械怪物 · 角色预览：版本 + 截图张数
 MV_RANGE, MV_COUNT = "c000–c138", "139 只"  # 卡片简介里的编号范围与只数
-IDS = ["mecha", "pink-siren", "racing", "magic", "autorace", "skydash", "monsters"]
-TOTAL_SHOTS = 4 + 4 + 4 + 4 + AR_N + SD_N + MV_N
+GB_VER, GB_N = "Demo · 32 种怪物", 4  # 废土怪物 · 宏大战场演示：版本 + 截图张数
+IDS = ["mecha", "pink-siren", "racing", "magic", "autorace", "skydash", "monsters", "grand-battle"]
+TOTAL_SHOTS = 4 + 4 + 4 + 4 + AR_N + SD_N + MV_N + GB_N
 SAVE = "--shots" in sys.argv
 SAVE_TMP = "--tmp-shots" in sys.argv
 def _opt(flag, default):
@@ -68,7 +69,7 @@ with sync_playwright() as p:
         # layout: 5th (portrait) card spans the full row on desktop; single column on mobile; phones uncropped
         r["layout"] = pg.evaluate("""() => {
           const grid = document.getElementById('gameGrid').getBoundingClientRect();
-          const cards = [...document.querySelectorAll('.card')].map(c => { const b = c.getBoundingClientRect(); return {id: c.dataset.game, w: Math.round(b.width), x: Math.round(b.left - grid.left), cls: c.className}; });
+          const cards = [...document.querySelectorAll('.card')].map(c => { const b = c.getBoundingClientRect(); return {id: c.dataset.game, w: Math.round(b.width), x: Math.round(b.left - grid.left), y: Math.round(b.top - grid.top), h: Math.round(b.height), cls: c.className}; });
           const ar = document.querySelector('.card[data-game="autorace"]');
           const phones = [...ar.querySelectorAll('.phone')].filter(p => getComputedStyle(p).display !== 'none').map(p => { const b = p.getBoundingClientRect(); return {w: Math.round(b.width), h: Math.round(b.height), ok: p.complete && p.naturalWidth > 0}; });
           const cover = ar.querySelector('.card-cover').getBoundingClientRect();
@@ -258,6 +259,33 @@ with sync_playwright() as p:
         r["monsters_card"] = pg.evaluate("""() => { const c = document.querySelector('.card[data-game="monsters"]'); const img = c.querySelector('.card-cover img');
           return {cls: c.className, ver: c.querySelector('.ver').textContent, cover_ok: !!img && img.complete && img.naturalWidth > 0,
                   thumbs: c.querySelectorAll('.thumbs img').length, last: c === [...document.querySelectorAll('.card')].pop(), txt: c.textContent}; }""")
+        # grand-battle (8th card, even count -> half width, paired with monsters): detail strip + links + card
+        pg.locator('.card[data-game="grand-battle"] .card-actions [data-detail]').click()
+        pg.wait_for_selector("#detail:not([hidden])")
+        pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+        gb_srcs, gb_ok = [], []
+        for i in range(GB_N):
+            pg.locator(".detail-strip button").nth(i).click(); time.sleep(0.35)
+            pg.wait_for_function("document.getElementById('detailMainImg').complete && document.getElementById('detailMainImg').naturalWidth > 0")
+            gb_srcs.append(pg.get_attribute("#detailMainImg", "src"))
+            gb_ok.append(pg.evaluate("() => { const i = document.getElementById('detailMainImg'); return i.complete && i.naturalWidth > 0; }"))
+        r["grand_battle_detail"] = {
+            "title": pg.inner_text("#detailTitle").split("\n")[0],
+            "version": pg.evaluate("([...document.querySelectorAll('#detail .pill')].find(p => p.textContent.includes('版本')) || {}).textContent || ''"),
+            "play_href": pg.get_attribute("#detail [data-play]", "href"),
+            "strip_count": pg.locator(".detail-strip button").count(),
+            "srcs": gb_srcs, "imgs_ok": all(gb_ok), "unique_srcs": len(set(gb_srcs)) == GB_N,
+            "links": pg.evaluate("[...document.querySelectorAll('#detail .detail-actions a')].map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href'))"),
+            "has_touch_table": pg.locator("#detail .controls .ctl-table").count() == 2,
+        }
+        if SAVE_TMP: pg.screenshot(path=SHOT(name, "-grand-battle-detail"))
+        pg.locator("#detail .modal-close").click(); time.sleep(0.2)
+        r["grand_battle_detail"]["closed"] = pg.locator("#detail").is_hidden()
+        r["grand_battle_card"] = pg.evaluate("""() => { const c = document.querySelector('.card[data-game="grand-battle"]'); const img = c.querySelector('.card-cover img');
+          return {cls: c.className, ver: c.querySelector('.ver').textContent, cover_ok: !!img && img.complete && img.naturalWidth > 0,
+                  cover_src: img && img.getAttribute('src'), thumbs: c.querySelectorAll('.thumbs img').length,
+                  thumbs_ok: [...c.querySelectorAll('.thumbs img')].every(i => i.complete && i.naturalWidth > 0),
+                  last: c === [...document.querySelectorAll('.card')].pop()}; }""")
         imgs2 = check_imgs(pg)
         r["imgs_broken_after"] = [i["src"] for i in imgs2 if not i["ok"]]
         r["console_errors"], r["page_errors"], r["http_errors"] = cons, perr, bad
@@ -266,22 +294,24 @@ with sync_playwright() as p:
         if is_pages:
             # autorace has no GitHub Pages build → Pages portal links to the main site
             # autorace / skydash have no GitHub Pages build → Pages portal links to the main site
-            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/", "autorace": "https://achlab.top/autorace/", "skydash": "https://achlab.top/sky-dash/", "monsters": "https://achlab.top/monsters/"}
+            exp = {"mecha": "https://ach3h.github.io/mecha-roguelike/", "racing": "https://ach3h.github.io/racing-demo/", "pink-siren": "https://ach3h.github.io/gta-demo/", "magic": "https://ach3h.github.io/element-roguelike/", "autorace": "https://achlab.top/autorace/", "skydash": "https://achlab.top/sky-dash/", "monsters": "https://achlab.top/monsters/", "grand-battle": "https://achlab.top/monsters/battle/"}
         else:
-            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/", "autorace": "/autorace/", "skydash": "/sky-dash/", "monsters": "/monsters/"}
+            exp = {"mecha": "/mecha/", "racing": "/racing/", "pink-siren": "/gta/" if r["secure"] else "https://achlab.top/gta/", "magic": "/magic/", "autorace": "/autorace/", "skydash": "/sky-dash/", "monsters": "/monsters/", "grand-battle": "/monsters/battle/"}
         r["hrefs_as_expected"] = r["play_hrefs"] == exp
         r["warn_as_expected"] = r["pink_warn_on_card"] == (not r["secure"] and not is_pages) == r["detail"]["warn"]
         hero_flat = " ".join(r["hero"].split())
         r["hero_flat"] = hero_flat
         r["hero_as_expected"] = f"{len(IDS)} 款可玩" in hero_flat and f"{TOTAL_SHOTS} 张实机截图" in hero_flat
         L = r["layout"]; ar_card = next((c for c in L["cards"] if c["id"] == "autorace"), {})
-        if name == "desktop":   # 2 columns: odd count → last card spans the row; even count (6) → all half width, in pairs
+        if name == "desktop":   # 2 columns: odd count → last card spans the row; even count (8) → all half width, in pairs, n/2 rows
             n = len(L["cards"]); half = [c for c in L["cards"] if c["w"] < L["grid_w"] * 0.6]
             if n % 2:
                 layout_ok = abs(L["cards"][-1]["w"] - L["grid_w"]) <= 2 and len(half) == n - 1
             else:
                 layout_ok = (len(half) == n and not any("card--span" in c["cls"] for c in L["cards"])
-                             and [c["x"] for c in L["cards"]] == [0, L["cards"][1]["x"]] * (n // 2) and L["cards"][1]["x"] > 0)
+                             and [c["x"] for c in L["cards"]] == [0, L["cards"][1]["x"]] * (n // 2) and L["cards"][1]["x"] > 0
+                             and all(L["cards"][2*k]["y"] == L["cards"][2*k+1]["y"] for k in range(n // 2))
+                             and len({c["y"] for c in L["cards"]}) == n // 2)
         else:                   # single column, every card full width
             layout_ok = all(abs(c["w"] - L["grid_w"]) <= 2 for c in L["cards"])
         CA = L["cover_art"] or {}
@@ -311,10 +341,18 @@ with sync_playwright() as p:
                             and MD["play_href"] == exp["monsters"] and r["play_hrefs"].get("monsters") == exp["monsters"]
                             and MD["strip_count"] == MV_N and MD["imgs_ok"] and MD["unique_srcs"] and MD["closed"]
                             and any("github.com/ach3h/monster-viewer" in x for x in MD["links"])
-                            and MC["cover_ok"] and MC["thumbs"] == MV_N and MC["last"] and MV_RANGE in MC["txt"] and MV_COUNT in MC["txt"]
+                            and MC["cover_ok"] and MC["thumbs"] == MV_N and MV_RANGE in MC["txt"] and MV_COUNT in MC["txt"]
                             and (("card--span" in MC["cls"]) == (len(IDS) % 2 == 1)))
+        GD, GC = r["grand_battle_detail"], r["grand_battle_card"]
+        r["grand_battle_ok"] = (GC["ver"] == GB_VER and GB_VER in GD["version"] and GD["title"] == "废土怪物 · 宏大战场演示"
+                                and GD["play_href"] == exp["grand-battle"] and r["play_hrefs"].get("grand-battle") == exp["grand-battle"]
+                                and GD["strip_count"] == GB_N and GD["imgs_ok"] and GD["unique_srcs"] and GD["closed"] and GD["has_touch_table"]
+                                and any("github.com/ach3h/monster-viewer" in x for x in GD["links"])
+                                and GC["cover_ok"] and GC["cover_src"] == "images/grand-battle/01-sunset-faction-war.webp"
+                                and GC["thumbs"] == GB_N and GC["thumbs_ok"] and GC["last"]
+                                and (("card--span" in GC["cls"]) == (len(IDS) % 2 == 1)))
         passed = (r["cards"] == len(IDS) and r["ids"] == IDS
-                  and r["layout_ok"] and r["autorace_ok"] and r["skydash_ok"] and r["monsters_ok"]
+                  and r["layout_ok"] and r["autorace_ok"] and r["skydash_ok"] and r["monsters_ok"] and r["grand_battle_ok"]
                   and r["magic_version"] == "v0.2.0"
                   and r["magic_detail"]["title"] == "元素画线肉鸽"
                   and "v0.2.0" in r["magic_detail"]["version"]

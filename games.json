@@ -359,6 +359,51 @@
           "caption": "第 01 批总览图 · 原图与正面 / 3/4 / 侧面 / 背面 / 俯视对照"
         }
       ]
+    },
+    {
+      "id": "grand-battle",
+      "title": "废土怪物 · 宏大战场演示",
+      "titleEn": "Wasteland Grand Battle",
+      "logoText": "GRAND BATTLE",
+      "version": "Demo · 32 种怪物",
+      "engine": "HTML5 Canvas · 单文件离线",
+      "accent": "#e0762a",
+      "accent2": "#ffc040",
+      "path": "/monsters/battle/",
+      "fallback": null,
+      "repo": "https://github.com/ach3h/monster-viewer",
+      "requiresSecureContext": false,
+      "platforms": ["桌面", "手机"],
+      "tags": ["Sprite-Stacking", "3D 体素", "自动混战", "双阵营军团战", "全员大乱斗", "空投增援", "Boss 混战", "动态光影"],
+      "summary": "32 种原创废土锈蚀怪物（含新版 c073 白钢翼龙）在八角钢板竞技场上自动混战的 Sprite-Stacking 3D 演示。可选「锈火军团 VS 苍钢联军」双阵营军团战或全员无差别大乱斗，战场规模 16 / 28 / 40 只；单击战场空投增援，一键「空投 Boss 混战」。4 种镜头、慢动作到快进、光源角度与高度都能调。单文件离线 HTML，零外链。",
+      "highlights": ["32 种怪物同台：Sprite-Stacking 体素模型按层切片实时绘制，包含新版重雕的 c073 白钢翼龙", "两种对战模式：锈火军团 VS 苍钢联军双阵营军团战，或全员无差别大乱斗；战场规模 16 / 28 / 40 只可切换", "空投增援：下拉选择随机怪物、随机 Boss 或指定怪物，单击战场投放；「空投 Boss 混战!」一键开打，「重新开战」重置战局", "4 种镜头：史诗环绕 / 高空俯瞰 / 低角近景 / 自动追焦，也可手动拖拽旋转、平移、缩放", "播放速度：暂停、慢动作 0.35×、正常 1×、快进 1.8×", "光影：光源角度与高度滑杆实时调节，日落长影 / 正午烈日一键预设；控制台显示 FPS、怪物数、粒子数与每帧层切片数"],
+      "controls": {
+        "desktop": [["左键拖动", "旋转镜头"], ["右键拖动 / WASD", "平移镜头"], ["Q / E", "旋转镜头"], ["滚轮", "缩放"], ["单击战场", "空投增援"], ["空格", "暂停 / 继续"], ["1 / 2 / 3 / 4", "史诗环绕 / 高空俯瞰 / 低角近景 / 自动追焦"], ["B / R", "空投 Boss 混战 / 重新开战"], ["H", "隐藏 / 显示界面"]],
+        "touch": [["单指拖动", "旋转镜头"], ["轻点战场", "空投增援"], ["战场控制台", "切换模式、镜头、规模、速度与光影"]]
+      },
+      "cover": "images/grand-battle/01-sunset-faction-war.webp",
+      "screenshots": [
+        {
+          "src": "images/grand-battle/01-sunset-faction-war.webp",
+          "thumb": "images/grand-battle/01-sunset-faction-war.thumb.webp",
+          "caption": "日落长影 · 双阵营军团战「锈火军团 VS 苍钢联军」（封面）"
+        },
+        {
+          "src": "images/grand-battle/02-boss-brawl.webp",
+          "thumb": "images/grand-battle/02-boss-brawl.thumb.webp",
+          "caption": "空投 Boss 混战 · 钢板竞技场中央爆发火力"
+        },
+        {
+          "src": "images/grand-battle/03-wide-arena.webp",
+          "thumb": "images/grand-battle/03-wide-arena.thumb.webp",
+          "caption": "高空全景 · 八角钢板竞技场与废土布景"
+        },
+        {
+          "src": "images/grand-battle/04-low-camera.webp",
+          "thumb": "images/grand-battle/04-low-camera.thumb.webp",
+          "caption": "低角近景镜头 · 体素怪物近身肉搏"
+        }
+      ]
     }
   ]
 }
